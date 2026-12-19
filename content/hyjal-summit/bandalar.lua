@@ -14,14 +14,21 @@ return {
     {
       name = "Whole fight",
       notes = {
+        {
+          text = "Positions: tank north on the edge, melee behind the boss, ranged and healers spread in the middle.",
+          image = "bandalar-positions.png",
+          alt = "Ring arena: tank at the north edge with Bandalar facing them, melee stacked behind the boss, "
+            .. "ranged spread through the center, healers across the south half. Players with Heaven's Wrath "
+            .. "run out past the ring's edge.",
+        },
         { text = "[Heaven's Wrath] marks **3** players: move to the end of the ring and let it explode." },
         {
           roles = { "tank" },
-          text = "Main tank: keep Bandalar still and facing away from the raid ([Wild Slash] is a frontal).",
+          text = "**Main tank**: keep Bandalar facing away from the raid ([Wild Slash] is a frontal).",
         },
         {
           roles = { "tank" },
-          text = "Off-tank: pick up every [Force of Nature] treant and bring it into cleave range on the boss.",
+          text = "Off-tank: pick [Force of Nature] adds and bring them behind boss for melee cleave.",
         },
         { roles = { "healer" }, text = "Dispel [Entangling Roots] immediately." },
         { roles = { "melee", "ranged" }, text = "Cleave the treants stacked on the boss." },

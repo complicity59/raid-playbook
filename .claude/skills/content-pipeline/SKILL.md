@@ -129,10 +129,11 @@ return data.
 
 ## Filter semantics
 
-There are five tabs: **All, Tank, Healer, Melee, Ranged**, in `Roles.list` order.
+There are five tabs: **Raid, Tank, Healer, Melee, Ranged**, in `Roles.list` order.
 
-- **All** shows every note.
-- **A role** shows notes with no `roles` (everyone) **plus** notes whose `roles` include that role.
+- **Raid** (id `all`) shows every note.
+- **A role** shows only the notes whose `roles` include that role. Raid-wide notes (no `roles`), diagrams
+  included, appear only under **Raid**, so tag a note with every role that must see it there too.
 - Role-specific notes show the role label and a colored edge under every filter.
 - A phase with no visible notes is hidden. If a role sees nothing on a boss at all, show
   `Strings.noNotesForRole`.

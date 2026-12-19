@@ -29,9 +29,9 @@ describe("Filter", function()
     return out
   end
 
-  it("shows everyone-notes under every role", function()
+  it("shows raid-wide notes only under all (the Raid tab)", function()
     for _, role in ipairs(Roles.list) do
-      assert.is_true(Filter.isVisible({ text = "x" }, role.id))
+      assert.equal(role.id == "all", Filter.isVisible({ text = "x" }, role.id), role.id)
     end
   end)
 
@@ -39,21 +39,22 @@ describe("Filter", function()
     assert.same({ "everyone", "tank", "melee+ranged", "healer" }, texts(Filter.notesFor(boss, "all")))
   end)
 
-  it("shows everyone-notes plus the role's own notes", function()
-    assert.same({ "everyone", "tank" }, texts(Filter.notesFor(boss, "tank")))
-    assert.same({ "everyone", "melee+ranged" }, texts(Filter.notesFor(boss, "ranged")))
-    assert.same({ "everyone", "healer" }, texts(Filter.notesFor(boss, "healer")))
+  it("shows only the role's own notes under a role", function()
+    assert.same({ "tank" }, texts(Filter.notesFor(boss, "tank")))
+    assert.same({ "melee+ranged" }, texts(Filter.notesFor(boss, "ranged")))
+    assert.same({ "healer" }, texts(Filter.notesFor(boss, "healer")))
   end)
 
   it("drops phases left empty", function()
-    local phases = Filter.phasesFor(boss, "melee")
+    local phases = Filter.phasesFor(boss, "healer")
     assert.equal(1, #phases)
-    assert.equal("P1", phases[1].name)
+    assert.equal("P2", phases[1].name)
   end)
 
   describe("rolesSeeing", function()
-    it("is nil when an everyone-note is present", function()
-      assert.is_nil(Filter.rolesSeeing(boss.phases[1].notes))
+    it("ignores raid-wide notes", function()
+      assert.same({ "tank", "melee", "ranged" }, Filter.rolesSeeing(boss.phases[1].notes))
+      assert.same({}, Filter.rolesSeeing({ { text = "everyone" } }))
     end)
 
     it("lists each role once, in note order", function()

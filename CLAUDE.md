@@ -55,7 +55,7 @@ nowhere else.
 
 - Target client: **WoW Forever** (Classic-based, mainline UI APIs), TOC interface `16001`, AddOns folder
   `_forever_/Interface/AddOns`.
-- Role tabs: **All · Tank · Healer · Melee · Ranged**. Healers are their own group.
+- Role tabs: **Raid · Tank · Healer · Melee · Ranged**. Healers are their own group.
 
 ## Open questions (resolve with the user, then update this file)
 

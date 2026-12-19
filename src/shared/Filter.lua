@@ -5,10 +5,14 @@ ns = ns or {}
 
 local Filter = {}
 
--- A note without roles is for everyone. "all" shows every note.
+-- "all" (the Raid tab) shows every note. A role shows only the notes tagged with it: raid-wide notes (no roles)
+-- appear only under "all".
 function Filter.isVisible(note, role)
-  if role == "all" or note.roles == nil then
+  if role == "all" then
     return true
+  end
+  if note.roles == nil then
+    return false
   end
   for _, r in ipairs(note.roles) do
     if r == role then
@@ -46,15 +50,12 @@ function Filter.notesFor(boss, role)
   return notes
 end
 
--- Roles (excluding "all") that would see at least one note in `notes`; nil if an everyone-note is present,
--- meaning every role sees it. Used by the web generator to hide empty phases with CSS.
+-- Roles (excluding "all") that would see at least one note in `notes`, each once, in note order. Raid-wide notes
+-- add none. Used by the web generator to hide empty phases with CSS.
 function Filter.rolesSeeing(notes)
   local seen, list = {}, {}
   for _, note in ipairs(notes) do
-    if note.roles == nil then
-      return nil
-    end
-    for _, r in ipairs(note.roles) do
+    for _, r in ipairs(note.roles or {}) do
       if not seen[r] then
         seen[r] = true
         list[#list + 1] = r

@@ -131,7 +131,7 @@ local function diagramImg(ns, raid, note)
 end
 
 local function dataRoles(roles)
-  if roles == nil then
+  if roles == nil or #roles == 0 then
     return ""
   end
   return ' data-roles="' .. table.concat(roles, " ") .. '"'
@@ -271,16 +271,16 @@ function M.css(ns)
   out[#out + 1] = "  --boss-row-height: " .. Theme.size.bossRowHeight .. "px;"
   out[#out + 1] = "}"
   out[#out + 1] = ""
-  out[#out + 1] = "/* Role filter: mirrors Filter.isVisible (no data-roles = everyone). */"
+  out[#out + 1] = "/* Role filter: mirrors Filter.isVisible (a role sees only notes tagged with it). */"
   for _, role in ipairs(Roles.list) do
     if role.id ~= Roles.ALL then
       local checked = "body:has(#role-" .. role.id .. ":checked)"
       out[#out + 1] = checked
-        .. ' .note[data-roles]:not([data-roles~="'
+        .. ' .note:not([data-roles~="'
         .. role.id
         .. '"]),\n'
         .. checked
-        .. ' .phase[data-roles]:not([data-roles~="'
+        .. ' .phase:not([data-roles~="'
         .. role.id
         .. '"]) { display: none; }'
       out[#out + 1] = checked .. ' .empty[data-empty-for~="' .. role.id .. '"] { display: block; }'

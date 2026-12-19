@@ -199,7 +199,7 @@ describe("build", function()
             local attrs = li:match('^<li class="note[^"]*"([^>]*)>')
             local text = li:match('<span class="text">(.*)</span>')
             local roles = attrs:match('data%-roles="([^"]*)"')
-            local shown = role.id == "all" or roles == nil or (" " .. roles .. " "):find(" " .. role.id .. " ", 1, true)
+            local shown = role.id == "all" or (roles and (" " .. roles .. " "):find(" " .. role.id .. " ", 1, true))
             if shown then
               cssVisible[#cssVisible + 1] = text
             end

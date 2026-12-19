@@ -17,7 +17,7 @@ achievable: every feature has to be built twice, so features are few.
 ├───────────────┬──────────────────────────────────────────────────┤
 │ « All raids   │  Onyxia                                          │  boss name
 │               │  One-line summary...                             │  summary (always shown)
-│ Onyxia      ◀ │  [ All ][ Tank ][ Healer ][ Melee ][ Ranged ]    │  role tabs
+│ Onyxia      ◀ │  [ Raid ][ Tank ][ Healer ][ Melee ][ Ranged ]   │  role tabs
 │               │                                                  │
 │               │  Phase 1                                         │  phase heading (accent)
 │               │  • Stack {skull} on pull.                        │  everyone-note
@@ -30,10 +30,10 @@ achievable: every feature has to be built twice, so features are few.
   pane shows `Strings.pickRaidTitle`. Picking a raid opens its first boss. The sidebar then shows
   "« All raids" and that raid's bosses, with the current one highlighted. The web uses the same flow (`index.html`,
   then `<raid>/<boss>.html`).
-- Role tabs: **All · Tank · Healer · Melee · Ranged** from `Roles.list`. The choice persists across bosses
+- Role tabs: **Raid · Tank · Healer · Melee · Ranged** from `Roles.list`. The choice persists across bosses
   (addon: SavedVariables; web: `localStorage` plus the URL hash, when JS is on).
-- Images: boss icons in the sidebar (40px) and diagrams attached to notes, shown at the same planned size in both
-  front ends (max 512x512, shrinking only on narrow web screens).
+- Images: boss icons in the sidebar (40px) and diagrams attached to notes. The addon shows diagrams at the planned
+  size (max 512x512); the web stretches them to the content column's width (a deliberate difference, below).
 - Nothing else: no search, no photo galleries, no comments, no animations. Propose additions to the user before building
   them, and only if they can exist in both front ends.
 
@@ -61,10 +61,14 @@ achievable: every feature has to be built twice, so features are few.
 | Raid marker | `.marker-<name>` with a colored Unicode glyph (`Theme.markers`) | the game's raid target icon texture |
 | Spell reference | `a.spell` link to the Wowhead Forever page (new tab), or plain `.spell` text without an ID | real game spell link: hover = `GameTooltip`, click = pinned tooltip, shift-click = link in chat |
 | Boss icon | if any boss in the raid has an icon: `ol.with-icons`, 48px rows, a 40px icon slot on every row (empty `<span class="icon">` without one), names clamp to two lines | same rule: 48px buttons, 40px texture slot, label wraps to max two lines; other rows stay 22px |
-| Diagram | `<img class="diagram">` after the note text, `width`/`height` from the plan, `alt` from content | pooled texture under the note text, `SetTexCoord` crops the power-of-two padding; the role edge spans text and image |
+| Diagram | `<img class="diagram">` after the note text, full column width (`width`/`height` from the plan set only the aspect ratio), `alt` from content | pooled texture under the note text, `SetTexCoord` crops the power-of-two padding; the role edge spans text and image |
 
 **Deliberate difference:** raid markers. The web doesn't ship the game's icon files (that would mean images), so it uses colored
 glyphs (★ ● ◆ ▲ ☾ ■ ✖ ☠). The addon uses the real textures.
+
+**Deliberate difference:** diagram size. The addon caps diagrams at the planned size (max 512x512, its texture
+limit). The web stretches them to the full content column from the original PNG, so they're easier to read on a
+wide screen. Both keep the same aspect ratio.
 
 **Deliberate difference:** spells. The addon uses real game spell links (tooltip on hover, click to pin,
 shift-click into chat). The website can't show game tooltips without Wowhead's external script, so the name

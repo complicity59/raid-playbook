@@ -11,12 +11,17 @@ return {
     {
       name = "Summoning",
       notes = {
+        { text = "Raid: stand on the edge of the platform so the boss doesn't aggro when it's summoned." },
         {
-          text = "Three runners fetch the underwater pearls at the same time and place them on the empty pedestals "
-            .. "(one is already filled). Pearls last about **1 min**.",
+          roles = { "ranged" },
+          text = "**Hunter:** send your pet into the fish to pull their aggro, then recall it.",
         },
-        { text = "Don't tank the fish: they hit very hard, and stealth was unreliable." },
-        { roles = { "ranged" }, text = "Hunters: use pets to lure the fish away from the pearl runners." },
+        {
+          text = "**Druid:** in aquatic form, swim down and bring back the pearl while the fish chase the pet.",
+        },
+        {
+          text = "Place pearls on the empty pedestals (one is already filled). Each pearl lasts about **1 min**.",
+        },
       },
     },
     {
