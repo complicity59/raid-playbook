@@ -151,6 +151,25 @@ describe("addon smoke test", function()
     end
   end)
 
+  it("resizes with the grip: re-lays out, saves the size, and /rpb reset forgets it", function()
+    SlashCmdList.RAIDPLAYBOOK("molten-test flame-lord")
+    local window, grip
+    for _, f in ipairs(wow.frames) do
+      window = window or (f.scripts.OnSizeChanged and f)
+      grip = grip or (f.scripts.OnMouseDown and f)
+    end
+    assert.is_table(window)
+    assert.is_table(grip)
+    grip.scripts.OnMouseDown(grip)
+    window.scripts.OnSizeChanged(window, 1000, 700)
+    grip.scripts.OnMouseUp(grip)
+    -- The fake frame reports a 0x0 size, so the saved size is the minimum: what matters is that it's saved.
+    assert.same({ 660, 400 }, RaidPlaybookDB.size)
+    SlashCmdList.RAIDPLAYBOOK("reset")
+    assert.is_nil(RaidPlaybookDB.size)
+    assert.is_nil(RaidPlaybookDB.point)
+  end)
+
   it("reports unknown raids in chat", function()
     SlashCmdList.RAIDPLAYBOOK("nowhere")
     assert.truthy(wow.printed[1]:find('no raid "nowhere"', 1, true))

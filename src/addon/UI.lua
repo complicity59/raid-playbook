@@ -14,7 +14,12 @@ local TITLE_H = 36
 local SCROLLBAR_W = 28
 local WIDTH, HEIGHT = Theme.size.windowWidth, Theme.size.windowHeight
 local SIDEBAR_W, ROW_H = Theme.size.sidebarWidth, Theme.size.rowHeight
-local CONTENT_W = WIDTH - SIDEBAR_W - 2 - PAD * 2 - SCROLLBAR_W
+-- Width of the content pane for a window width; it follows the window as the grip resizes it.
+local function contentWidth(windowWidth)
+  return windowWidth - SIDEBAR_W - 2 - PAD * 2 - SCROLLBAR_W
+end
+local contentW = contentWidth(WIDTH)
+local GRIP = 16
 local NOTE_INSET = Theme.space.md
 local TAB_W = 72
 local ICON = Theme.size.iconSize
@@ -269,11 +274,11 @@ local function renderNote(note, y)
   local label, colorKey = Filter.tagFor(note)
   local color = Theme.tagColor(colorKey)
   local text = Theme.colorize(color, label:upper()) .. "  " .. note.text
-  local h = placeText(GameFontHighlight, C.text, NOTE_INSET, y, CONTENT_W - NOTE_INSET, text)
+  local h = placeText(GameFontHighlight, C.text, NOTE_INSET, y, contentW - NOTE_INSET, text)
   if note.image then
     -- Same display size as the web page (the build plans both); shrink only if the pane is narrower.
     local img = note.image
-    local scale = math.min(1, (CONTENT_W - NOTE_INSET) / img.width)
+    local scale = math.min(1, (contentW - NOTE_INSET) / img.width)
     local tex = acquireTexture()
     tex:SetTexture(img.path)
     tex:SetTexCoord(0, img.right, 0, img.bottom)
@@ -295,30 +300,29 @@ local function renderContent(boss)
   if not boss then
     hideRoleTabs()
     local empty = #ns.Data.raids == 0
-    y = y
-      - placeText(GameFontNormalLarge, C.accent, 0, y, CONTENT_W, empty and Strings.noRaids or Strings.pickRaidTitle)
+    y = y - placeText(GameFontNormalLarge, C.accent, 0, y, contentW, empty and Strings.noRaids or Strings.pickRaidTitle)
     y = y - GAP
-    y = y - placeText(GameFontHighlight, C.text, 0, y, CONTENT_W, empty and Strings.noRaidsBody or Strings.pickRaidBody)
+    y = y - placeText(GameFontHighlight, C.text, 0, y, contentW, empty and Strings.noRaidsBody or Strings.pickRaidBody)
     frame.child:SetHeight(-y + PAD)
     return
   end
 
-  y = y - placeText(GameFontNormalLarge, C.accent, 0, y, CONTENT_W, boss.name)
+  y = y - placeText(GameFontNormalLarge, C.accent, 0, y, contentW, boss.name)
   y = y - GAP
-  y = y - placeText(GameFontHighlight, C.text, 0, y, CONTENT_W, boss.summary)
+  y = y - placeText(GameFontHighlight, C.text, 0, y, contentW, boss.summary)
   y = y - PAD
   renderRoleTabs(y)
   y = y - ROW_H - Theme.space.lg
 
   local phases = Filter.phasesFor(boss, ns.state.role)
   if #phases == 0 then
-    y = y - placeText(GameFontHighlight, C.muted, 0, y, CONTENT_W, Strings.noNotesForRole)
+    y = y - placeText(GameFontHighlight, C.muted, 0, y, contentW, Strings.noNotesForRole)
   end
   for i, phase in ipairs(phases) do
     if i > 1 then
       y = y - Theme.space.lg
     end
-    y = y - placeText(GameFontNormal, C.accent, 0, y, CONTENT_W, phase.name)
+    y = y - placeText(GameFontNormal, C.accent, 0, y, contentW, phase.name)
     y = y - GAP
     for _, note in ipairs(phase.notes) do
       y = y - renderNote(note, y) - GAP
@@ -329,7 +333,8 @@ end
 
 -- Window
 
-local function restorePosition()
+-- Apply the saved (or default) position and size.
+local function restoreGeometry()
   frame:ClearAllPoints()
   local p = ns.db.point
   if p then
@@ -337,6 +342,15 @@ local function restorePosition()
   else
     frame:SetPoint("CENTER")
   end
+  frame:SetSize(State.windowSize(ns.db.size))
+end
+
+-- Moving and sizing both end here: remember where the window is and how big.
+local function saveGeometry(self)
+  self:StopMovingOrSizing()
+  local point, _, relativePoint, x, y = self:GetPoint()
+  ns.db.point = { point, relativePoint, x, y }
+  ns.db.size = { State.windowSize({ self:GetWidth(), self:GetHeight() }) }
 end
 
 local function createWindow()
@@ -346,14 +360,13 @@ local function createWindow()
   frame:SetToplevel(true)
   frame:SetClampedToScreen(true)
   frame:SetMovable(true)
+  frame:SetResizable(true)
+  local size = Theme.size
+  frame:SetResizeBounds(size.windowMinWidth, size.windowMinHeight, size.windowMaxWidth, size.windowMaxHeight)
   frame:EnableMouse(true)
   frame:RegisterForDrag("LeftButton")
   frame:SetScript("OnDragStart", frame.StartMoving)
-  frame:SetScript("OnDragStop", function(self)
-    self:StopMovingOrSizing()
-    local point, _, relativePoint, x, y = self:GetPoint()
-    ns.db.point = { point, relativePoint, x, y }
-  end)
+  frame:SetScript("OnDragStop", saveGeometry)
   applyBackdrop(frame, C.panel, C.border)
   frame:Hide()
   tinsert(UISpecialFrames, "RaidPlaybookFrame")
@@ -412,9 +425,9 @@ local function createWindow()
 
   frame.scroll = CreateFrame("ScrollFrame", "RaidPlaybookScrollFrame", frame, "UIPanelScrollFrameTemplate")
   frame.scroll:SetPoint("TOPLEFT", frame.sidebar, "TOPRIGHT", PAD, -PAD)
-  frame.scroll:SetPoint("BOTTOMRIGHT", -SCROLLBAR_W, PAD)
+  frame.scroll:SetPoint("BOTTOMRIGHT", -SCROLLBAR_W, PAD + GRIP) -- keep the scroll bar clear of the grip
   frame.child = CreateFrame("Frame", nil, frame.scroll)
-  frame.child:SetSize(CONTENT_W, 1)
+  frame.child:SetSize(contentW, 1)
   frame.scroll:SetScrollChild(frame.child)
 
   -- Spell references in the text are real game spell links (see Markup.lua): hover shows the game's tooltip,
@@ -444,8 +457,28 @@ local function createWindow()
     end
   end)
 
+  -- Resize grip in the bottom-right corner (the chat window's art). The text re-wraps as the window changes.
+  local grip = CreateFrame("Button", nil, frame)
+  grip:SetSize(GRIP, GRIP)
+  grip:SetPoint("BOTTOMRIGHT", -2, 2)
+  grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+  grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+  grip:SetScript("OnMouseDown", function()
+    frame:StartSizing("BOTTOMRIGHT")
+  end)
+  grip:SetScript("OnMouseUp", function()
+    saveGeometry(frame)
+  end)
+  frame:SetScript("OnSizeChanged", function(self, width)
+    contentW = contentWidth(width)
+    self.child:SetWidth(contentW)
+    if self:IsShown() then
+      UI.Refresh()
+    end
+  end)
+
   createRoleTabs()
-  restorePosition()
+  restoreGeometry()
 end
 
 function UI.Refresh()
@@ -494,9 +527,10 @@ function UI.Toggle()
   end
 end
 
+-- Back to the center at the default size.
 function UI.ResetPosition()
-  ns.db.point = nil
+  ns.db.point, ns.db.size = nil, nil
   if frame then
-    restorePosition()
+    restoreGeometry()
   end
 end

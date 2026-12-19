@@ -49,8 +49,9 @@ achievable: every feature has to be built twice, so features are few.
 
 | Concept | Web (`tools/lib/html.lua`, `src/web/style.css`) | Addon (`src/addon/UI.lua`) |
 | --- | --- | --- |
-| Window | `.window` grid, max-width `--page-width`, sidebar 220px | `RaidPlaybookFrame`, `BackdropTemplate`, 800×600, sidebar 220px, movable, Esc closes |
+| Window | `.window` grid, max-width `--page-width`, sidebar 220px | `RaidPlaybookFrame`, `BackdropTemplate`, 800×600 by default, sidebar 220px, movable, resizable, Esc closes |
 | Title bar | `.titlebar`: `.brand` link + `.version` + `.crumb` raid name | title + version (`GameFontHighlightSmall`, muted) + crumb FontStrings + close button |
+| Window size | the browser window (the page is fluid up to `--page-width`) | grip in the bottom-right corner resizes between `Theme.size` bounds; text re-wraps; size saved, `/rpb reset` restores it |
 | Sidebar entry | `.list a`, `aria-current` = selected | pooled Button: label, HIGHLIGHT texture, `selected` bg |
 | Back to raids | `.back` link | first sidebar button, muted color |
 | Long boss lists | the page scrolls | sidebar is a scroll frame: mouse wheel scrolls it, the selected boss is kept in view, switching lists starts at the top (`State.scrollToShow`) |

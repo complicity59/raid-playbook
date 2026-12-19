@@ -80,7 +80,7 @@ Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`).
   Never read `RaidPlaybookDB` at file scope.
 - `State.resolve(ns.Data, ns.db)` turns saved ids into a valid state, falling back when a raid or boss was
   removed in an update. Persist through `State.persist` only (raid, boss, role). The window position lives in
-  `ns.db.point`.
+  `ns.db.point` and its size in `ns.db.size` (`State.windowSize` validates and clamps it).
 - Content comes from `Data.lua` and is **never** written to SavedVariables.
 - The window is created lazily on first open, so the addon costs nothing until it's used.
 
@@ -92,7 +92,9 @@ Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`).
 - Scrolling: `UIPanelScrollFrameTemplate` with a child frame whose height is set after layout. Set each
   FontString's width explicitly, or it won't wrap and `GetStringHeight()` is wrong.
 - Escape closes the window via `UISpecialFrames`. It's draggable and clamped, and the position is saved on
-  `OnDragStop`.
+  `OnDragStop`. It's resizable from a grip in the bottom-right corner (`StartSizing`, `SetResizeBounds` from
+  `Theme.size.windowMin*`/`windowMax*`); `OnSizeChanged` re-lays out the content at the new width, and the size is
+  saved when the grip is released. `/rpb reset` restores the default position and size.
 - Fonts: built-in font objects (`GameFontNormal`, `GameFontHighlight`, `GameFontNormalLarge`) for a native look
   and UI-scale support. Colors come only from `ns.Theme` (`Theme.rgb`, `Theme.colorize`).
 - Text escapes: `|cffRRGGBB...|r` color, `|T path:size|t` texture, `|n` newline, `||` a literal pipe. Content

@@ -101,6 +101,19 @@ function State.scrollToShow(offset, viewHeight, contentHeight, top, bottom)
   return State.clampScroll(offset, viewHeight, contentHeight)
 end
 
+-- The window size to use: the saved { width, height } kept within the resize bounds, else the default.
+function State.windowSize(saved)
+  local size = ns.Theme.size
+  if type(saved) ~= "table" or type(saved[1]) ~= "number" or type(saved[2]) ~= "number" then
+    return size.windowWidth, size.windowHeight
+  end
+  local function clamp(v, lo, hi)
+    return math.max(lo, math.min(hi, math.floor(v + 0.5)))
+  end
+  return clamp(saved[1], size.windowMinWidth, size.windowMaxWidth),
+    clamp(saved[2], size.windowMinHeight, size.windowMaxHeight)
+end
+
 -- Copy the parts of the state worth remembering into SavedVariables.
 function State.persist(state, db)
   db.raid, db.boss, db.role = state.raid, state.boss, state.role
@@ -108,7 +121,7 @@ end
 
 -- "/rpb"                 -> { cmd = "toggle" }
 -- "/rpb help"            -> { cmd = "help" }
--- "/rpb reset"           -> { cmd = "reset" }   (window position)
+-- "/rpb reset"           -> { cmd = "reset" }   (window position and size)
 -- "/rpb <raid> [boss]"   -> { cmd = "open", raid = ..., boss = ... }
 function State.parseCommand(msg)
   local words = {}

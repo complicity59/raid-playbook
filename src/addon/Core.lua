@@ -22,7 +22,7 @@ end
 local function help()
   say("/rpb - toggle the window")
   say("/rpb <raid-id> [boss-id] - open a raid or boss, e.g. /rpb onyxias-lair")
-  say("/rpb reset - move the window back to the center")
+  say("/rpb reset - move the window back to the center at its default size")
 end
 
 SLASH_RAIDPLAYBOOK1 = "/rpb"

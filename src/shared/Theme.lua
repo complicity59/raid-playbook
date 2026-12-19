@@ -48,6 +48,11 @@ local Theme = {
   size = {
     windowWidth = 800, -- addon window
     windowHeight = 600, -- shows 10 bosses in tall icon rows; longer lists scroll (mouse wheel)
+    -- Resize bounds for the addon window's grip. The minimum width fits the sidebar and all five role tabs.
+    windowMinWidth = 660,
+    windowMinHeight = 400,
+    windowMaxWidth = 1400,
+    windowMaxHeight = 1000,
     pageWidth = 960, -- web max width
     sidebarWidth = 220,
     rowHeight = 22, -- sidebar entries and role tabs

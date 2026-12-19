@@ -8,6 +8,7 @@ local BOOLEAN_SETTERS = {
   SetToplevel = true,
   SetClampedToScreen = true,
   SetMovable = true,
+  SetResizable = true,
   EnableMouse = true,
   SetHyperlinksEnabled = true,
   SetShown = true,
