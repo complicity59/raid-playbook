@@ -17,11 +17,11 @@ achievable: every feature has to be built twice, so features are few.
 ├───────────────┬──────────────────────────────────────────────────┤
 │ « All raids   │  Onyxia                                          │  boss name
 │               │  One-line summary...                             │  summary (always shown)
-│ Onyxia      ◀ │  [ Raid ][ Tank ][ Healer ][ Melee ][ Ranged ]   │  role tabs
+│ Onyxia      ◀ │  [ All ][ Tank ][ Healer ][ Melee ][ Ranged ]    │  role tabs
 │               │                                                  │
 │               │  Phase 1                                         │  phase heading (accent)
-│               │  • Stack {skull} on pull.                        │  everyone-note
-│               │  ┃ TANK  Face her away from the raid.            │  role-note: colored edge + label
+│               │  ┃ RAID  Stack {skull} on pull.                  │  raid note: colored edge + label
+│               │  ┃ TANK  Face her away from the raid.            │  role note: role color edge + label
 │               │  Phase 2                                         │
 └───────────────┴──────────────────────────────────────────────────┘
 ```
@@ -30,8 +30,9 @@ achievable: every feature has to be built twice, so features are few.
   pane shows `Strings.pickRaidTitle`. Picking a raid opens its first boss. The sidebar then shows
   "« All raids" and that raid's bosses, with the current one highlighted. The web uses the same flow (`index.html`,
   then `<raid>/<boss>.html`).
-- Role tabs: **Raid · Tank · Healer · Melee · Ranged** from `Roles.list`. The choice persists across bosses
-  (addon: SavedVariables; web: `localStorage` plus the URL hash, when JS is on).
+- Role tabs: **All · Tank · Healer · Melee · Ranged** from `Roles.list`. Opening a different boss resets the tab to
+  **All** (addon: `State.selectBoss`/`selectRaid`; web: each boss page opens on All). The tab survives a reload of
+  the same boss (addon: SavedVariables; web: the URL hash, so `boss.html#tank` links work, when JS is on).
 - Images: boss icons in the sidebar (40px) and diagrams attached to notes. The addon shows diagrams at the planned
   size (max 512x512); the web stretches them to the content column's width (a deliberate difference, below).
 - Nothing else: no search, no photo galleries, no comments, no animations. Propose additions to the user before building
@@ -55,13 +56,12 @@ achievable: every feature has to be built twice, so features are few.
 | Long boss lists | the page scrolls | sidebar is a scroll frame: mouse wheel scrolls it, the selected boss is kept in view, switching lists starts at the top (`State.scrollToShow`) |
 | Role tabs | radio `<input>` + `<label>` in `.roles` | 5 `BackdropTemplate` buttons; selected = accent border + text |
 | Phase heading | `<h2>` in accent | `GameFontNormal` FontString in accent |
-| Everyone-note | `.note` with `.bullet` (`Strings.everyoneBullet`) | FontString, muted bullet prefix |
-| Role-note | `.note.role-<first role>`, `.tag` label, colored left border | FontString with colored uppercase label prefix + 3px edge texture |
+| Note (every class) | `.note.tag-<color key>`, `.tag` label, colored left border; label and color key from `Filter.tagFor`, color from `Theme.tagColor` | FontString with colored uppercase label prefix + 3px edge texture, same label and color |
 | Empty role | `.empty[data-empty-for]` | `Strings.noNotesForRole` FontString |
 | Raid marker | `.marker-<name>` with a colored Unicode glyph (`Theme.markers`) | the game's raid target icon texture |
 | Spell reference | `a.spell` link to the Wowhead Forever page (new tab), or plain `.spell` text without an ID | real game spell link: hover = `GameTooltip`, click = pinned tooltip, shift-click = link in chat |
 | Boss icon | if any boss in the raid has an icon: `ol.with-icons`, 48px rows, a 40px icon slot on every row (empty `<span class="icon">` without one), names clamp to two lines | same rule: 48px buttons, 40px texture slot, label wraps to max two lines; other rows stay 22px |
-| Diagram | `<img class="diagram">` after the note text, full column width (`width`/`height` from the plan set only the aspect ratio), `alt` from content | pooled texture under the note text, `SetTexCoord` crops the power-of-two padding; the role edge spans text and image |
+| Diagram | `<img class="diagram">` after the note text, full column width (`width`/`height` from the plan set only the aspect ratio), `alt` from content | pooled texture under the note text, `SetTexCoord` crops the power-of-two padding; the edge spans text and image |
 
 **Deliberate difference:** raid markers. The web doesn't ship the game's icon files (that would mean images), so it uses colored
 glyphs (★ ● ◆ ▲ ☾ ■ ✖ ☠). The addon uses the real textures.

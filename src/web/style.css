@@ -107,7 +107,6 @@ h1 { margin: 0 0 var(--space-sm); font-size: 20px; line-height: 1.3; color: var(
   border-left: var(--edge-width) solid transparent;
 }
 .tag { margin-right: var(--space-sm); font-weight: 700; text-transform: uppercase; }
-.bullet { margin-right: var(--space-xs); color: var(--muted); }
 .empty { display: none; color: var(--muted); }
 /* Diagrams fill the column (a deliberate difference from the addon's 512px cap, see the minimal-ui skill).
    The width/height attributes still reserve the aspect ratio while the image loads. */

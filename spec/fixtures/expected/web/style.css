@@ -14,6 +14,8 @@
   --role-melee: #e8554e;
   --role-ranged: #4dabf7;
   --role-tank: #c69b6d;
+  --tag-positioning: #b48cff;
+  --tag-raid: #c8c4bb;
   --space-lg: 16px;
   --space-md: 12px;
   --space-sm: 8px;
@@ -26,7 +28,7 @@
   --boss-row-height: 48px;
 }
 
-/* Role filter: mirrors Filter.isVisible (a role sees only notes tagged with it). */
+/* Role filter: mirrors Filter.isVisible via data-roles (the tabs that show a note or phase). */
 body:has(#role-tank:checked) .note:not([data-roles~="tank"]),
 body:has(#role-tank:checked) .phase:not([data-roles~="tank"]) { display: none; }
 body:has(#role-tank:checked) .empty[data-empty-for~="tank"] { display: block; }
@@ -40,14 +42,18 @@ body:has(#role-ranged:checked) .note:not([data-roles~="ranged"]),
 body:has(#role-ranged:checked) .phase:not([data-roles~="ranged"]) { display: none; }
 body:has(#role-ranged:checked) .empty[data-empty-for~="ranged"] { display: block; }
 
-.note.role-tank { border-left-color: var(--role-tank); }
-.note.role-tank .tag { color: var(--role-tank); }
-.note.role-healer { border-left-color: var(--role-healer); }
-.note.role-healer .tag { color: var(--role-healer); }
-.note.role-melee { border-left-color: var(--role-melee); }
-.note.role-melee .tag { color: var(--role-melee); }
-.note.role-ranged { border-left-color: var(--role-ranged); }
-.note.role-ranged .tag { color: var(--role-ranged); }
+.note.tag-tank { border-left-color: var(--role-tank); }
+.note.tag-tank .tag { color: var(--role-tank); }
+.note.tag-healer { border-left-color: var(--role-healer); }
+.note.tag-healer .tag { color: var(--role-healer); }
+.note.tag-melee { border-left-color: var(--role-melee); }
+.note.tag-melee .tag { color: var(--role-melee); }
+.note.tag-ranged { border-left-color: var(--role-ranged); }
+.note.tag-ranged .tag { color: var(--role-ranged); }
+.note.tag-positioning { border-left-color: var(--tag-positioning); }
+.note.tag-positioning .tag { color: var(--tag-positioning); }
+.note.tag-raid { border-left-color: var(--tag-raid); }
+.note.tag-raid .tag { color: var(--tag-raid); }
 
 .marker-star::before { content: "\2605"; color: #ffe14d; }
 .marker-circle::before { content: "\25CF"; color: #ff9a2e; }
@@ -164,7 +170,6 @@ h1 { margin: 0 0 var(--space-sm); font-size: 20px; line-height: 1.3; color: var(
   border-left: var(--edge-width) solid transparent;
 }
 .tag { margin-right: var(--space-sm); font-weight: 700; text-transform: uppercase; }
-.bullet { margin-right: var(--space-xs); color: var(--muted); }
 .empty { display: none; color: var(--muted); }
 /* Diagrams fill the column (a deliberate difference from the addon's 512px cap, see the minimal-ui skill).
    The width/height attributes still reserve the aspect ratio while the image loads. */

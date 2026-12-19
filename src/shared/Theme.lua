@@ -25,6 +25,12 @@ local Theme = {
     ranged = "#4dabf7",
   },
 
+  -- The note classes that aren't roles (Filter.RAID, Filter.POSITIONING).
+  tags = {
+    raid = "#c8c4bb",
+    positioning = "#b48cff",
+  },
+
   -- Raid target marker colors, used by the web glyphs (the addon uses the game's own icons).
   markers = {
     star = "#ffe14d",
@@ -57,6 +63,11 @@ local Theme = {
 -- "#rrggbb" -> r, g, b in 0..1, the form WoW's SetTextColor / SetColorTexture take.
 function Theme.rgb(hex)
   return tonumber(hex:sub(2, 3), 16) / 255, tonumber(hex:sub(4, 5), 16) / 255, tonumber(hex:sub(6, 7), 16) / 255
+end
+
+-- Edge and label color for a note, from the color key Filter.tagFor returns (a role id, "raid" or "positioning").
+function Theme.tagColor(key)
+  return Theme.roles[key] or Theme.tags[key]
 end
 
 -- Wrap text in a WoW color escape.

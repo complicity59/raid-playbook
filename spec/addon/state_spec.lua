@@ -57,6 +57,21 @@ describe("State", function()
     assert.same({ role = "tank" }, s)
   end)
 
+  it("opens a different boss on the All tab, and keeps the tab for the same boss", function()
+    local s = State.resolve(data, { raid = "hyjal", role = "tank" })
+    assert.equal("tank", s.role) -- a restored session keeps its tab
+    State.selectBoss(data, s, s.boss)
+    assert.equal("tank", s.role)
+    State.selectBoss(data, s, "archimonde")
+    assert.equal("all", s.role)
+    State.selectRole(s, "healer")
+    State.selectRaid(data, s, "ony")
+    assert.equal("all", s.role)
+    State.selectRole(s, "melee")
+    assert.is_false(State.selectBoss(data, s, "nope"))
+    assert.equal("melee", s.role) -- a failed selection changes nothing
+  end)
+
   it("rejects unknown roles", function()
     local s = State.resolve(data)
     assert.is_false(State.selectRole(s, "dps"))

@@ -266,12 +266,9 @@ end
 -- Content pane
 
 local function renderNote(note, y)
-  local text
-  if note.roles then
-    text = Theme.colorize(Theme.roles[note.roles[1]], Roles.labelFor(note.roles):upper()) .. "  " .. note.text
-  else
-    text = Theme.colorize(C.muted, Strings.everyoneBullet) .. " " .. note.text
-  end
+  local label, colorKey = Filter.tagFor(note)
+  local color = Theme.tagColor(colorKey)
+  local text = Theme.colorize(color, label:upper()) .. "  " .. note.text
   local h = placeText(GameFontHighlight, C.text, NOTE_INSET, y, CONTENT_W - NOTE_INSET, text)
   if note.image then
     -- Same display size as the web page (the build plans both); shrink only if the pane is narrower.
@@ -284,12 +281,10 @@ local function renderNote(note, y)
     tex:SetPoint("TOPLEFT", NOTE_INSET, y - h - GAP)
     h = h + GAP + img.height * scale
   end
-  if note.roles then
-    local edge = acquireTexture()
-    edge:SetPoint("TOPLEFT", 0, y + 2)
-    edge:SetSize(Theme.size.edgeWidth, h + 4)
-    setColor(edge, Theme.roles[note.roles[1]])
-  end
+  local edge = acquireTexture()
+  edge:SetPoint("TOPLEFT", 0, y + 2)
+  edge:SetSize(Theme.size.edgeWidth, h + 4)
+  setColor(edge, color)
   return h
 end
 

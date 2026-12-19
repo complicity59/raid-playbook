@@ -9,8 +9,9 @@ local Strings = {
   pickRaidBody = "Choose a raid on the left, then a boss. Filter notes by role with the tabs above each strategy.",
   noRaids = "No raids yet.",
   noRaidsBody = "Strategies will appear here once they are added.",
-  noNotesForRole = "Nothing specific for this role on this boss. Check the Raid tab.",
-  everyoneBullet = "•",
+  noNotesForRole = "Nothing specific for this role on this boss. Check the All tab.",
+  raidTag = "Raid", -- label on notes for everyone
+  positioningTag = "Positioning", -- label on notes with a diagram
 }
 
 ns.Strings = Strings

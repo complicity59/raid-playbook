@@ -25,7 +25,7 @@
 <p class="summary"><span class="marker marker-star" role="img" aria-label="Star"></span><span class="marker marker-circle" role="img" aria-label="Circle"></span><span class="marker marker-diamond" role="img" aria-label="Diamond"></span><span class="marker marker-triangle" role="img" aria-label="Triangle"></span><span class="marker marker-moon" role="img" aria-label="Moon"></span><span class="marker marker-square" role="img" aria-label="Square"></span><span class="marker marker-cross" role="img" aria-label="Cross"></span><span class="marker marker-skull" role="img" aria-label="Skull"></span> <strong>bold</strong> &lt;escaped&gt; &amp; &quot;quoted&quot; | piped.</p>
 <fieldset class="roles">
 <legend class="visually-hidden">Show notes for</legend>
-<input type="radio" name="role" id="role-all" value="all" checked><label for="role-all">Raid</label>
+<input type="radio" name="role" id="role-all" value="all" checked><label for="role-all">All</label>
 <input type="radio" name="role" id="role-tank" value="tank"><label for="role-tank">Tank</label>
 <input type="radio" name="role" id="role-healer" value="healer"><label for="role-healer">Healer</label>
 <input type="radio" name="role" id="role-melee" value="melee"><label for="role-melee">Melee</label>
@@ -34,31 +34,28 @@
 <section class="phase" data-roles="tank healer melee ranged">
 <h2>Phase 1</h2>
 <ul class="notes">
-<li class="note"><span class="bullet">•</span><span class="text">Everyone note. Dodge <span class="spell">Ember Rain</span>.</span><img class="diagram" src="images/wide.png" alt="A wide diagram &amp; more" width="512" height="219" loading="lazy"></li>
-<li class="note role-tank" data-roles="tank"><span class="tag">Tank</span><span class="text">Tank note with <strong>3 stacks of <a class="spell" href="https://www.wowhead.com/forever/spell=12345" target="_blank" rel="noopener">Molten Blast</a></strong> then more.</span></li>
-<li class="note role-healer" data-roles="healer"><span class="tag">Healer</span><span class="text">Healer note.</span><img class="diagram" src="images/positions.png" alt="Healer spots" width="300" height="200" loading="lazy"></li>
-<li class="note role-melee" data-roles="melee ranged"><span class="tag">Melee · Ranged</span><span class="text">Melee and ranged note at <span class="marker marker-skull" role="img" aria-label="Skull"></span>.</span></li>
+<li class="note tag-positioning"><span class="tag">Positioning</span><span class="text">Everyone note. Dodge <span class="spell">Ember Rain</span>.</span><img class="diagram" src="images/wide.png" alt="A wide diagram &amp; more" width="512" height="219" loading="lazy"></li>
+<li class="note tag-tank" data-roles="tank"><span class="tag">Tank</span><span class="text">Tank note with <strong>3 stacks of <a class="spell" href="https://www.wowhead.com/forever/spell=12345" target="_blank" rel="noopener">Molten Blast</a></strong> then more.</span></li>
+<li class="note tag-healer" data-roles="healer"><span class="tag">Positioning · Healer</span><span class="text">Healer note.</span><img class="diagram" src="images/positions.png" alt="Healer spots" width="300" height="200" loading="lazy"></li>
+<li class="note tag-melee" data-roles="melee ranged"><span class="tag">Melee · Ranged</span><span class="text">Melee and ranged note at <span class="marker marker-skull" role="img" aria-label="Skull"></span>.</span></li>
 </ul>
 </section>
 <section class="phase" data-roles="tank healer">
 <h2>Phase 2 (tank and healer only)</h2>
 <ul class="notes">
-<li class="note role-tank" data-roles="tank"><span class="tag">Tank</span><span class="text">Second tank note.</span></li>
-<li class="note role-healer" data-roles="healer tank"><span class="tag">Healer · Tank</span><span class="text">Shared healer and tank note.</span></li>
+<li class="note tag-tank" data-roles="tank"><span class="tag">Tank</span><span class="text">Second tank note.</span></li>
+<li class="note tag-healer" data-roles="tank healer"><span class="tag">Healer · Tank</span><span class="text">Shared healer and tank note.</span></li>
 </ul>
 </section>
 </main>
 </div>
 <script>
 (function () {
-  var key = "raid-playbook-role";
   var initial = location.hash.slice(1);
-  try { initial = initial || localStorage.getItem(key); } catch (e) {}
   var input = initial && document.getElementById("role-" + initial);
   if (input) input.checked = true;
   document.addEventListener("change", function (event) {
     if (event.target.name !== "role") return;
-    try { localStorage.setItem(key, event.target.value); } catch (e) {}
     history.replaceState(null, "", "#" + event.target.value);
   });
 })();

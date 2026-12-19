@@ -10,40 +10,72 @@ return {
     ["Shrouding Bolt"] = 1269404,
     ["Soul Rip"] = 1269555,
     ["Soul Tether"] = 1270498,
+    ["Tortured Mind"] = 1289435, -- ID from Method's Kathris guide (its other Kathris IDs match ours)
   },
   phases = {
     {
       name = "Before the pull",
       notes = {
-        { text = "Clear the pack by the exit bird. Skipping it left Progress stuck in combat." },
+        { text = "Clear the pack by the exit bird." },
       },
     },
     {
       name = "Whole fight",
       notes = {
         {
-          text = "Interrupt every [Shriek]. A missed one silences the raid and applies a curse. "
-            .. "(Hotfixed Dec 16: it now comes about 5 sec less often.)",
+          text = "[Soul Rip] targets run outside to their wave's marker and spread out. "
+            .. "Ghosts spawn when it pops: kill them before they reach her.",
+          image = "kathris-the-haunted-positions.png",
+          alt = "Kathris at the north of the room with the tank behind her and melee, ranged and healers around "
+            .. "her. Soul Rip targets run southwest and spread out around the circle marker; the diamond marker "
+            .. "is to the south and the triangle to the northeast.",
         },
-        {
-          text = "[Soul Rip] targets run out in the same direction, loosely grouped, drop their clones, and move out of pools.",
-        },
-        {
-          text = "Kill **every** ghost clone (**Fragmented Soul**) before it reaches her and before her channel ends. "
-            .. "Misses cause severe raid damage.",
-        },
-        { roles = { "tank" }, text = "Swap tanks on [Shrouding Bolt]." },
-        { roles = { "tank" }, text = "Assign a reliable [Shriek] interrupt, e.g. Shield Bash." },
-        { roles = { "healer" }, text = "Heal the raid through [Haunt]. Dispel the curse if a [Shriek] gets through." },
         {
           roles = { "melee" },
-          text = "During [Soul Tether] (about **30 sec** channel) stay at max melee range to avoid the fear.",
+          text = "Kick every [Shriek] (**2** kick groups). A missed kick silences the raid and curses it with "
+            .. "[Tortured Mind].",
+        },
+        { roles = { "ranged" }, text = "**Mages:** decurse [Tortured Mind] asap." },
+        { roles = { "tank" }, text = "Swap tanks on [Shrouding Bolt]." },
+        { roles = { "healer" }, text = "[Shrouding Bolt] hits the tank and **2** players near them: heal through it." },
+        {
+          roles = { "healer" },
+          text = "[Haunt]: raid-wide damage. Heal through it; a healing cooldown is recommended.",
         },
         {
-          roles = { "melee", "ranged" },
-          text = "AoE the clones (Holy Wrath works well on undead). Waves grow about **5, 8, then 11-12** ghosts; "
-            .. "kill her before the third.",
+          roles = { "melee" },
+          text = "During [Soul Tether] (about **30 sec** channel), stay at max melee range to avoid the fear.",
         },
+      },
+    },
+    {
+      name = "30%: 5 Soul Rips",
+      notes = {
+        {
+          text = "**5** players get [Soul Rip]: run to {circle} and spread out. **Don't stack.** "
+            .. "Run out of void pools, not through others.",
+        },
+        { text = "Burn all **5** **Fragmented Souls** before they reach her. Stun and slow them." },
+      },
+    },
+    {
+      name = "20%: 8 Soul Rips",
+      notes = {
+        {
+          text = "**8** players get [Soul Rip]: run to {diamond} and spread out. **Don't stack.** "
+            .. "Run out of void pools, not through others.",
+        },
+        { text = "Burn all **8** **Fragmented Souls** before they reach her. Stun and slow them." },
+      },
+    },
+    {
+      name = "10%: 10 Soul Rips",
+      notes = {
+        {
+          text = "**10** players get [Soul Rip]: run to {triangle} and spread out. **Don't stack.** "
+            .. "Run out of void pools, not through others.",
+        },
+        { text = "Burn all **10** **Fragmented Souls** before they reach her. Stun and slow them." },
       },
     },
   },

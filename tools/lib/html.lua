@@ -2,19 +2,16 @@
 -- content pane with role tabs. Filtering is pure CSS (see src/web/style.css and M.css below).
 local M = {}
 
--- Remembers the role tab across pages and mirrors it to the URL hash so a link can open on a role.
--- Optional enhancement: with JavaScript off the tabs still work, they just reset per page.
+-- Mirrors the role tab to the URL hash, so a link or a reload can open on a role. Each boss page otherwise opens
+-- on All, like the addon. Optional enhancement: with JavaScript off the tabs still work.
 local ROLE_SCRIPT = [[
 <script>
 (function () {
-  var key = "raid-playbook-role";
   var initial = location.hash.slice(1);
-  try { initial = initial || localStorage.getItem(key); } catch (e) {}
   var input = initial && document.getElementById("role-" + initial);
   if (input) input.checked = true;
   document.addEventListener("change", function (event) {
     if (event.target.name !== "role") return;
-    try { localStorage.setItem(key, event.target.value); } catch (e) {}
     history.replaceState(null, "", "#" + event.target.value);
   });
 })();
@@ -201,27 +198,18 @@ function M.bossPage(ns, raid, boss, version)
     main[#main + 1] = "<h2>" .. Markup.render(phase.name, "html", spells) .. "</h2>"
     main[#main + 1] = '<ul class="notes">'
     for _, note in ipairs(phase.notes) do
-      if note.roles then
-        main[#main + 1] = '<li class="note role-'
-          .. note.roles[1]
-          .. '"'
-          .. dataRoles(note.roles)
-          .. '><span class="tag">'
-          .. Roles.labelFor(note.roles)
-          .. '</span><span class="text">'
-          .. Markup.render(note.text, "html", spells)
-          .. "</span>"
-          .. diagramImg(ns, raid, note)
-          .. "</li>"
-      else
-        main[#main + 1] = '<li class="note"><span class="bullet">'
-          .. Strings.everyoneBullet
-          .. '</span><span class="text">'
-          .. Markup.render(note.text, "html", spells)
-          .. "</span>"
-          .. diagramImg(ns, raid, note)
-          .. "</li>"
-      end
+      local label, colorKey = Filter.tagFor(note)
+      main[#main + 1] = '<li class="note tag-'
+        .. colorKey
+        .. '"'
+        .. dataRoles(Filter.rolesSeeing({ note }))
+        .. '><span class="tag">'
+        .. Markup.escapeHtml(label)
+        .. '</span><span class="text">'
+        .. Markup.render(note.text, "html", spells)
+        .. "</span>"
+        .. diagramImg(ns, raid, note)
+        .. "</li>"
     end
     main[#main + 1] = "</ul>"
     main[#main + 1] = "</section>"
@@ -260,6 +248,9 @@ function M.css(ns)
   for _, k in ipairs(sorted(Theme.roles)) do
     out[#out + 1] = "  --role-" .. k .. ": " .. Theme.roles[k] .. ";"
   end
+  for _, k in ipairs(sorted(Theme.tags)) do
+    out[#out + 1] = "  --tag-" .. k .. ": " .. Theme.tags[k] .. ";"
+  end
   for _, k in ipairs(sorted(Theme.space)) do
     out[#out + 1] = "  --space-" .. k .. ": " .. Theme.space[k] .. "px;"
   end
@@ -271,7 +262,7 @@ function M.css(ns)
   out[#out + 1] = "  --boss-row-height: " .. Theme.size.bossRowHeight .. "px;"
   out[#out + 1] = "}"
   out[#out + 1] = ""
-  out[#out + 1] = "/* Role filter: mirrors Filter.isVisible (a role sees only notes tagged with it). */"
+  out[#out + 1] = "/* Role filter: mirrors Filter.isVisible via data-roles (the tabs that show a note or phase). */"
   for _, role in ipairs(Roles.list) do
     if role.id ~= Roles.ALL then
       local checked = "body:has(#role-" .. role.id .. ":checked)"
@@ -287,11 +278,18 @@ function M.css(ns)
     end
   end
   out[#out + 1] = ""
+  -- Edge and label color per note class (Filter.tagFor's color key, Theme.tagColor).
+  local function tagRule(key, var)
+    out[#out + 1] = ".note.tag-" .. key .. " { border-left-color: var(" .. var .. "); }"
+    out[#out + 1] = ".note.tag-" .. key .. " .tag { color: var(" .. var .. "); }"
+  end
   for _, role in ipairs(Roles.list) do
     if role.id ~= Roles.ALL then
-      out[#out + 1] = ".note.role-" .. role.id .. " { border-left-color: var(--role-" .. role.id .. "); }"
-      out[#out + 1] = ".note.role-" .. role.id .. " .tag { color: var(--role-" .. role.id .. "); }"
+      tagRule(role.id, "--role-" .. role.id)
     end
+  end
+  for _, k in ipairs(sorted(Theme.tags)) do
+    tagRule(k, "--tag-" .. k)
   end
   out[#out + 1] = ""
   for _, name in ipairs(Markup.markerNames) do

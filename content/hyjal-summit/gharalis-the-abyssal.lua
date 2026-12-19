@@ -5,7 +5,9 @@ return {
   summary = "Bring back three pearls to summon the crocodile, kill it, then burn the ghost of Kathris "
     .. "to **40%** in about 30 sec or the croc revives.",
   spells = {
+    ["Boiling Scream"] = 1263086, -- ID from Method's Gharalis guide (its Reeking Miasma ID matches ours)
     ["Reeking Miasma"] = 1298627,
+    ["Vicious Bite"] = 1263129, -- same source
   },
   phases = {
     {
@@ -27,13 +29,21 @@ return {
     {
       name = "Crocodile",
       notes = {
-        { text = "[Reeking Miasma] (green debuff): go into the water to cleanse it, then come back." },
         {
-          roles = { "tank" },
-          text = "Move the croc around the platform so purple acid pools don't build up in front of it.",
+          text = "Tanks drag the croc clockwise around the platform edge. Cleanse [Reeking Miasma] in the water, "
+            .. "but never enter the water during [Boiling Scream]. Don't stand in the purple spit.",
+          image = "gharalis-the-abyssal-positions.png",
+          alt = "Circular platform: two tanks hold the croc on the west edge and drag it clockwise along the rim. "
+            .. "Melee and ranged stack behind it, healers sit inside the ring, and players with Reeking Miasma "
+            .. "step west into the water to cleanse it. Purple spit pools mark ground to avoid.",
         },
-        { roles = { "tank" }, text = "Tanks appeared to swap on a tank debuff; the trigger is unconfirmed." },
-        { roles = { "healer" }, text = "Heal through the raid-wide DoT; it can't be dispelled." },
+        {
+          text = "[Reeking Miasma] (green debuff): also damages players near you. Go into the water to cleanse it, "
+            .. "then come back.",
+        },
+        { roles = { "tank" }, text = "Tank swap on [Vicious Bite]." },
+        { roles = { "tank" }, text = "Tank swap to cleanse [Reeking Miasma] if needed." },
+        { roles = { "healer" }, text = "Heal through the [Boiling Scream] DoT; it can't be dispelled." },
         { roles = { "melee", "ranged" }, text = "Save offensive cooldowns for the ghost." },
       },
     },

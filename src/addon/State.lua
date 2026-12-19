@@ -43,13 +43,22 @@ function State.showRaidList(state)
   state.raid, state.boss = nil, nil
 end
 
+-- Show a boss. A different boss opens on the All tab; the same boss keeps the current tab.
+local function showBoss(state, bossId)
+  if bossId ~= state.boss then
+    state.role = ns.Roles.ALL
+  end
+  state.boss = bossId
+end
+
 -- Select a raid and its first boss. Returns false if the raid does not exist.
 function State.selectRaid(data, state, raidId)
   local raid = findById(data.raids, raidId)
   if not raid then
     return false
   end
-  state.raid, state.boss = raid.id, raid.bosses[1] and raid.bosses[1].id
+  state.raid = raid.id
+  showBoss(state, raid.bosses[1] and raid.bosses[1].id)
   return true
 end
 
@@ -59,7 +68,7 @@ function State.selectBoss(data, state, bossId)
   if not (raid and findById(raid.bosses, bossId)) then
     return false
   end
-  state.boss = bossId
+  showBoss(state, bossId)
   return true
 end
 

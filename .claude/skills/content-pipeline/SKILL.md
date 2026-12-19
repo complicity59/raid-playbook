@@ -97,10 +97,10 @@ return {
     {
       name = "Phase 1",
       notes = {
-        { text = "Applies to everyone." },                          -- no roles = everyone
+        { text = "Applies to everyone." },                          -- no roles = a Raid note
         { roles = { "tank" }, text = "Tank-only detail." },
         { roles = { "melee", "ranged" }, text = "Shared by two roles." },
-        { text = "Positions.", image = "onyxia-p1.png", alt = "Tanks north, raid spread south" },  -- diagram
+        { text = "Positions.", image = "onyxia-p1.png", alt = "Tanks north, raid spread south" },  -- Positioning
       },
     },
   },
@@ -129,12 +129,18 @@ return data.
 
 ## Filter semantics
 
-There are five tabs: **Raid, Tank, Healer, Melee, Ranged**, in `Roles.list` order.
+There are five tabs: **All, Tank, Healer, Melee, Ranged**, in `Roles.list` order (the All tab's id is `all`).
 
-- **Raid** (id `all`) shows every note.
-- **A role** shows only the notes whose `roles` include that role. Raid-wide notes (no `roles`), diagrams
-  included, appear only under **Raid**, so tag a note with every role that must see it there too.
-- Role-specific notes show the role label and a colored edge under every filter.
+Every note is in one class, decided by `Filter.isVisible` and labelled by `Filter.tagFor`:
+
+| Class | In content | Label | Shown under |
+| --- | --- | --- | --- |
+| Raid | no `roles`, no `image` | RAID | every tab |
+| Role | `roles`, no `image` | e.g. TANK · MELEE | All, and each listed role |
+| Positioning | `image` (with or without `roles`) | POSITIONING, or POSITIONING · TANK | All, and each listed role (no `roles` = All only) |
+
+- Every note shows its label and a colored edge under every filter. No bullets: Raid and Positioning have their
+  own colors (`Theme.tags`); role and role-positioning notes use their first role's color.
 - A phase with no visible notes is hidden. If a role sees nothing on a boss at all, show
   `Strings.noNotesForRole`.
 

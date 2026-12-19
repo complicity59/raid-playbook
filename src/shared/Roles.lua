@@ -8,7 +8,7 @@ local Roles = {}
 Roles.ALL = "all"
 
 Roles.list = {
-  { id = "all", label = "Raid" },
+  { id = "all", label = "All" },
   { id = "tank", label = "Tank" },
   { id = "healer", label = "Healer" },
   { id = "melee", label = "Melee" },

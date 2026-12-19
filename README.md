@@ -5,7 +5,7 @@ Raid strategies for **&lt;Stay Inside&gt;**, boss by boss, available in two plac
 1. **A WoW Forever addon.** Type `/rpb` in game.
 2. **A minimal static website.** Plain HTML and CSS, no framework, works offline.
 
-Pick a raid, pick a boss, then filter by role: **Raid · Tank · Healer · Melee · Ranged**.
+Pick a raid, pick a boss, then filter by role: **All · Tank · Healer · Melee · Ranged**.
 
 ## How it works
 

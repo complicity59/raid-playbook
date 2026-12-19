@@ -24,31 +24,27 @@
 <p class="summary">Lower order, so listed after Molten Test.</p>
 <fieldset class="roles">
 <legend class="visually-hidden">Show notes for</legend>
-<input type="radio" name="role" id="role-all" value="all" checked><label for="role-all">Raid</label>
+<input type="radio" name="role" id="role-all" value="all" checked><label for="role-all">All</label>
 <input type="radio" name="role" id="role-tank" value="tank"><label for="role-tank">Tank</label>
 <input type="radio" name="role" id="role-healer" value="healer"><label for="role-healer">Healer</label>
 <input type="radio" name="role" id="role-melee" value="melee"><label for="role-melee">Melee</label>
 <input type="radio" name="role" id="role-ranged" value="ranged"><label for="role-ranged">Ranged</label>
 </fieldset>
-<p class="empty" data-empty-for="tank healer melee ranged">Nothing specific for this role on this boss. Check the Raid tab.</p>
-<section class="phase">
+<section class="phase" data-roles="tank healer melee ranged">
 <h2>Only phase</h2>
 <ul class="notes">
-<li class="note"><span class="bullet">•</span><span class="text">Kill it.</span></li>
+<li class="note tag-raid" data-roles="tank healer melee ranged"><span class="tag">Raid</span><span class="text">Kill it.</span></li>
 </ul>
 </section>
 </main>
 </div>
 <script>
 (function () {
-  var key = "raid-playbook-role";
   var initial = location.hash.slice(1);
-  try { initial = initial || localStorage.getItem(key); } catch (e) {}
   var input = initial && document.getElementById("role-" + initial);
   if (input) input.checked = true;
   document.addEventListener("change", function (event) {
     if (event.target.name !== "role") return;
-    try { localStorage.setItem(key, event.target.value); } catch (e) {}
     history.replaceState(null, "", "#" + event.target.value);
   });
 })();
