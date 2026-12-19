@@ -1,0 +1,118 @@
+-- Navigation state (which raid, boss and role are shown) and slash-command parsing. Pure Lua with no WoW
+-- API, so all of it is unit-tested in spec/addon/state_spec.lua.
+local _, ns = ...
+
+local State = {}
+
+local function findById(list, id)
+  if id == nil then
+    return nil
+  end
+  for _, item in ipairs(list) do
+    if item.id == id then
+      return item
+    end
+  end
+  return nil
+end
+
+-- A state whose ids all exist in `data`, built from saved values that may be stale (a raid or boss removed
+-- since the last session). raid == nil means the raid list is showing.
+function State.resolve(data, saved)
+  saved = saved or {}
+  local state = { role = "all" }
+  if saved.role and ns.Roles.byId[saved.role] then
+    state.role = saved.role
+  end
+  local raid = findById(data.raids, saved.raid)
+  if raid then
+    state.raid = raid.id
+    local boss = findById(raid.bosses, saved.boss) or raid.bosses[1]
+    state.boss = boss and boss.id
+  end
+  return state
+end
+
+-- The raid and boss tables for a state (both nil on the raid list).
+function State.current(data, state)
+  local raid = findById(data.raids, state.raid)
+  return raid, raid and findById(raid.bosses, state.boss)
+end
+
+function State.showRaidList(state)
+  state.raid, state.boss = nil, nil
+end
+
+-- Select a raid and its first boss. Returns false if the raid does not exist.
+function State.selectRaid(data, state, raidId)
+  local raid = findById(data.raids, raidId)
+  if not raid then
+    return false
+  end
+  state.raid, state.boss = raid.id, raid.bosses[1] and raid.bosses[1].id
+  return true
+end
+
+-- Select a boss of the current raid. Returns false if it does not exist.
+function State.selectBoss(data, state, bossId)
+  local raid = findById(data.raids, state.raid)
+  if not (raid and findById(raid.bosses, bossId)) then
+    return false
+  end
+  state.boss = bossId
+  return true
+end
+
+function State.selectRole(state, roleId)
+  if not ns.Roles.byId[roleId] then
+    return false
+  end
+  state.role = roleId
+  return true
+end
+
+-- The spell ID in a game spell link ("spell:1302623:0"), or nil for any other link type.
+function State.spellIdFromLink(link)
+  return tonumber((link or ""):match("^spell:(%d+)"))
+end
+
+-- Keep a scroll offset within 0..(content - view).
+function State.clampScroll(offset, viewHeight, contentHeight)
+  return math.max(0, math.min(offset, math.max(0, contentHeight - viewHeight)))
+end
+
+-- The scroll offset that keeps the selected row (top/bottom measured from the top of the list) in view,
+-- moving as little as possible from `offset`. With no selected row, just clamps.
+function State.scrollToShow(offset, viewHeight, contentHeight, top, bottom)
+  if top and top < offset then
+    offset = top
+  elseif bottom and bottom > offset + viewHeight then
+    offset = bottom - viewHeight
+  end
+  return State.clampScroll(offset, viewHeight, contentHeight)
+end
+
+-- Copy the parts of the state worth remembering into SavedVariables.
+function State.persist(state, db)
+  db.raid, db.boss, db.role = state.raid, state.boss, state.role
+end
+
+-- "/rpb"                 -> { cmd = "toggle" }
+-- "/rpb help"            -> { cmd = "help" }
+-- "/rpb reset"           -> { cmd = "reset" }   (window position)
+-- "/rpb <raid> [boss]"   -> { cmd = "open", raid = ..., boss = ... }
+function State.parseCommand(msg)
+  local words = {}
+  for word in (msg or ""):lower():gmatch("%S+") do
+    words[#words + 1] = word
+  end
+  local first = words[1]
+  if first == nil then
+    return { cmd = "toggle" }
+  elseif first == "help" or first == "reset" then
+    return { cmd = first }
+  end
+  return { cmd = "open", raid = first, boss = words[2] }
+end
+
+ns.State = State

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <title id="title">Raid Playbook</title>
+  <desc id="desc">A gold raid shield framing an open strategy book, with a route leading to a star raid marker.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#24242b"/>
+      <stop offset="1" stop-color="#0b0b0d"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#ffe99a"/>
+      <stop offset="0.45" stop-color="#ffd100"/>
+      <stop offset="1" stop-color="#b88324"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#24242b"/>
+      <stop offset="1" stop-color="#111114"/>
+    </linearGradient>
+  </defs>
+
+  <!-- A full square canvas remains clean when cropped by an app or guild avatar. -->
+  <path fill="url(#background)" d="M0 0h400v400H0z"/>
+
+  <!-- Broad heraldic silhouette, with an inset keyline like a book's tooling. -->
+  <path fill="#0b0b0d" opacity="0.5" d="M200 43C158 66 117 77 65 82v126c0 79 53 131 135 166 82-35 135-87 135-166V82c-52-5-93-16-135-39Z"/>
+  <path fill="url(#gold)" d="M200 29C157 54 115 66 61 71v127c0 81 54 135 139 173 85-38 139-92 139-173V71c-54-5-96-17-139-42Z"/>
+  <path fill="url(#shield)" d="M200 44C160 66 121 78 75 83v115c0 72 47 121 125 157 78-36 125-85 125-157V83c-46-5-85-17-125-39Z"/>
+  <path fill="none" stroke="#ffd100" stroke-opacity="0.25" stroke-width="2" d="M200 59c-36 19-73 30-112 35v104c0 63 40 108 112 143 72-35 112-80 112-143V94c-39-5-76-16-112-35Z"/>
+
+  <!-- The star is a familiar raid marker and the destination of the play. -->
+  <path fill="url(#gold)" d="m200 76 8 17 19 3-14 13 3 19-16-9-16 9 3-19-14-13 19-3Z"/>
+
+  <!-- Open book: thick cover, pale pages and a clearly divided spine. -->
+  <path fill="#0b0b0d" d="M104 160c35-8 66-2 96 15 30-17 61-23 96-15v109c-35-8-66-2-96 15-30-17-61-23-96-15Z"/>
+  <path fill="none" stroke="url(#gold)" stroke-width="9" stroke-linejoin="round" d="M107 157c32-6 63 0 93 17 30-17 61-23 93-17v104c-32-6-63 0-93 17-30-17-61-23-93-17Z"/>
+  <path fill="#e8e6e3" d="M117 146c27-2 51 4 76 18v94c-25-13-49-19-76-17Z"/>
+  <path fill="#e8e6e3" d="M207 164c25-14 49-20 76-18v95c-27-2-51 4-76 17Z"/>
+  <path fill="none" stroke="#9a978f" stroke-width="5" stroke-linecap="round" d="m132 172 36 9m-36 10 25 7m-25 12 34 9"/>
+
+  <!-- A compact tactical play: starting point, dashed route, destination. -->
+  <path fill="none" stroke="#24242b" stroke-width="5" stroke-linecap="round" stroke-dasharray="5 10" d="M227 228v-29c0-13 10-20 23-20h11"/>
+  <circle cx="227" cy="230" r="7" fill="#24242b"/>
+  <path fill="none" stroke="#24242b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="m253 170 10 9-10 9"/>
+
+  <!-- A small gold spine finial anchors the mark at the shield's point. -->
+  <path fill="url(#gold)" d="m200 296 9 12-9 12-9-12Z"/>
+</svg>

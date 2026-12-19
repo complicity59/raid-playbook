@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tank Only · Molten Test · Raid Playbook</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="window">
+<header class="titlebar">
+<a class="brand" href="../index.html">Raid Playbook</a>
+<span class="version">test</span>
+<span class="crumb">Molten Test</span>
+</header>
+<nav class="sidebar">
+<a class="back" href="../index.html">« All raids</a>
+<ol class="list with-icons">
+<li><a href="flame-lord.html"><img class="icon" src="images/flame-lord.png" alt="" width="40" height="40"><span class="name">Flame Lord</span></a></li>
+<li><a href="tank-only.html" aria-current="page"><img class="icon" src="images/wide-icon.png" alt="" width="40" height="40"><span class="name">Tank Only</span></a></li>
+</ol>
+</nav>
+<main class="content">
+<h1>Tank Only</h1>
+<p class="summary">Only tanks have anything to do here.</p>
+<fieldset class="roles">
+<legend class="visually-hidden">Show notes for</legend>
+<input type="radio" name="role" id="role-all" value="all" checked><label for="role-all">All</label>
+<input type="radio" name="role" id="role-tank" value="tank"><label for="role-tank">Tank</label>
+<input type="radio" name="role" id="role-healer" value="healer"><label for="role-healer">Healer</label>
+<input type="radio" name="role" id="role-melee" value="melee"><label for="role-melee">Melee</label>
+<input type="radio" name="role" id="role-ranged" value="ranged"><label for="role-ranged">Ranged</label>
+</fieldset>
+<p class="empty" data-empty-for="healer melee ranged">Nothing specific for this role on this boss. Check the All tab.</p>
+<section class="phase" data-roles="tank">
+<h2>Phase 1</h2>
+<ul class="notes">
+<li class="note role-tank" data-roles="tank"><span class="tag">Tank</span><span class="text">Hold the boss in the corner.</span></li>
+</ul>
+</section>
+</main>
+</div>
+<script>
+(function () {
+  var key = "raid-playbook-role";
+  var initial = location.hash.slice(1);
+  try { initial = initial || localStorage.getItem(key); } catch (e) {}
+  var input = initial && document.getElementById("role-" + initial);
+  if (input) input.checked = true;
+  document.addEventListener("change", function (event) {
+    if (event.target.name !== "role") return;
+    try { localStorage.setItem(key, event.target.value); } catch (e) {}
+    history.replaceState(null, "", "#" + event.target.value);
+  });
+})();
+</script>
+</body>
+</html>

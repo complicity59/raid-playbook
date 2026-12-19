@@ -1,0 +1,101 @@
+---
+name: minimal-ui
+description: UI rules for Raid Playbook's two front ends, the static web site and the in-game addon window, which must look and behave as alike as possible. Use when touching layout, styling, src/web/, src/shared/Theme.lua or Strings.lua, tools/lib/html.lua, or the addon's UI.lua.
+---
+
+# Minimal UI, two front ends, one experience
+
+A player switching between the website on a second monitor and the addon in game should feel they're in the same
+tool. Same layout, same order, same labels, same colors, same filter behavior. Simplicity is what makes that
+achievable: every feature has to be built twice, so features are few.
+
+## The shared layout
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ Raid Playbook  v1.5.0  Onyxia's Lair                         [x] │  title bar: name + version + raid
+├───────────────┬──────────────────────────────────────────────────┤
+│ « All raids   │  Onyxia                                          │  boss name
+│               │  One-line summary...                             │  summary (always shown)
+│ Onyxia      ◀ │  [ All ][ Tank ][ Healer ][ Melee ][ Ranged ]    │  role tabs
+│               │                                                  │
+│               │  Phase 1                                         │  phase heading (accent)
+│               │  • Stack {skull} on pull.                        │  everyone-note
+│               │  ┃ TANK  Face her away from the raid.            │  role-note: colored edge + label
+│               │  Phase 2                                         │
+└───────────────┴──────────────────────────────────────────────────┘
+```
+
+- **Navigation lives in the sidebar**, with no dropdowns. With no raid selected, the sidebar lists raids and the
+  pane shows `Strings.pickRaidTitle`. Picking a raid opens its first boss. The sidebar then shows
+  "« All raids" and that raid's bosses, with the current one highlighted. The web uses the same flow (`index.html`,
+  then `<raid>/<boss>.html`).
+- Role tabs: **All · Tank · Healer · Melee · Ranged** from `Roles.list`. The choice persists across bosses
+  (addon: SavedVariables; web: `localStorage` plus the URL hash, when JS is on).
+- Images: boss icons in the sidebar (40px) and diagrams attached to notes, shown at the same planned size in both
+  front ends (max 512x512, shrinking only on narrow web screens).
+- Nothing else: no search, no photo galleries, no comments, no animations. Propose additions to the user before building
+  them, and only if they can exist in both front ends.
+
+## Parity rules
+
+1. **Tokens come from `src/shared/Theme.lua`.** Colors, role and marker colors, spacing, sizes. The build emits
+   them as CSS custom properties (`--accent`, `--role-tank`, `--space-md`, ...); `UI.lua` reads `ns.Theme`. No
+   color literal goes in `style.css` or `UI.lua`.
+2. **Same strings.** Every non-content string is in `src/shared/Strings.lua`.
+3. **Same filter semantics.** `Filter.lua`, checked against the CSS by the parity spec (see `lua-testing`).
+4. **Map elements one-to-one.** When adding UI, add a row here first:
+
+| Concept | Web (`tools/lib/html.lua`, `src/web/style.css`) | Addon (`src/addon/UI.lua`) |
+| --- | --- | --- |
+| Window | `.window` grid, max-width `--page-width`, sidebar 220px | `RaidPlaybookFrame`, `BackdropTemplate`, 800×600, sidebar 220px, movable, Esc closes |
+| Title bar | `.titlebar`: `.brand` link + `.version` + `.crumb` raid name | title + version (`GameFontHighlightSmall`, muted) + crumb FontStrings + close button |
+| Sidebar entry | `.list a`, `aria-current` = selected | pooled Button: label, HIGHLIGHT texture, `selected` bg |
+| Back to raids | `.back` link | first sidebar button, muted color |
+| Long boss lists | the page scrolls | sidebar is a scroll frame: mouse wheel scrolls it, the selected boss is kept in view, switching lists starts at the top (`State.scrollToShow`) |
+| Role tabs | radio `<input>` + `<label>` in `.roles` | 5 `BackdropTemplate` buttons; selected = accent border + text |
+| Phase heading | `<h2>` in accent | `GameFontNormal` FontString in accent |
+| Everyone-note | `.note` with `.bullet` (`Strings.everyoneBullet`) | FontString, muted bullet prefix |
+| Role-note | `.note.role-<first role>`, `.tag` label, colored left border | FontString with colored uppercase label prefix + 3px edge texture |
+| Empty role | `.empty[data-empty-for]` | `Strings.noNotesForRole` FontString |
+| Raid marker | `.marker-<name>` with a colored Unicode glyph (`Theme.markers`) | the game's raid target icon texture |
+| Spell reference | `a.spell` link to the Wowhead Forever page (new tab), or plain `.spell` text without an ID | real game spell link: hover = `GameTooltip`, click = pinned tooltip, shift-click = link in chat |
+| Boss icon | if any boss in the raid has an icon: `ol.with-icons`, 48px rows, a 40px icon slot on every row (empty `<span class="icon">` without one), names clamp to two lines | same rule: 48px buttons, 40px texture slot, label wraps to max two lines; other rows stay 22px |
+| Diagram | `<img class="diagram">` after the note text, `width`/`height` from the plan, `alt` from content | pooled texture under the note text, `SetTexCoord` crops the power-of-two padding; the role edge spans text and image |
+
+**Deliberate difference:** raid markers. The web doesn't ship the game's icon files (that would mean images), so it uses colored
+glyphs (★ ● ◆ ▲ ☾ ■ ✖ ☠). The addon uses the real textures.
+
+**Deliberate difference:** spells. The addon uses real game spell links (tooltip on hover, click to pin,
+shift-click into chat). The website can't show game tooltips without Wowhead's external script, so the name
+links to the spell's Wowhead page instead. Spells with an unknown ID (`false`) are plain colored text in both.
+
+## Web: no framework, no build step beyond ours
+
+- Static HTML plus one CSS file. **No JavaScript framework, no npm, no bundler, no CDN, no web fonts.** It works
+  from `file://` and on any static host.
+- JavaScript is optional enhancement only: one inline script on boss pages (remember the role, sync the hash).
+  With JS off, everything still works.
+- Filtering is pure CSS. Radio inputs plus `:has()` rules are generated from `Roles.list` by `html.css()`:
+  `body:has(#role-tank:checked) .note[data-roles]:not([data-roles~="tank"]) { display: none; }`, with the same
+  rule for `.phase[data-roles]`. A role that sees nothing turns on `.empty[data-empty-for~="tank"]`.
+- Semantic HTML: `<header>`, `<nav>`, `<main>`, `<h1>`/`<h2>`, lists, and real `<a href>` links.
+- Accessibility: visible focus rings, keyboard-reachable tabs (radios), contrast ≥ 4.5:1 for body text, marker
+  spans carry `role="img"` and `aria-label`, and role is never shown by color alone (the label is always there).
+- Responsive: under 640px the sidebar stacks above the content. One grid, one media query.
+- Dark theme to match the game, system font stack.
+- Budget: each page under 50 KB uncompressed including CSS.
+
+## Addon: native and quiet
+
+- Blizzard templates and font objects; no custom fonts. The only custom textures are the content images.
+- One window, lazily created, reused; rendering re-populates pooled regions in place.
+- Never auto-open on login or zone-in. Chat output only for `/rpb help` and command errors.
+
+## Before calling UI work done
+
+- Web: check desktop and ~375px widths, with JS disabled, and keyboard-only.
+- Addon: `/reload`, `/rpb`, then click through raid list → raid → each boss → every role tab, drag the window,
+  `/reload` again and confirm the raid, boss, role and position were restored.
+- Put the two side by side. If they disagree on anything a player would notice, fix it or record the deliberate
+  difference above.

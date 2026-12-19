@@ -1,0 +1,17 @@
+-- Every user-facing string that is not content. Both UIs read these so the wording never drifts.
+local _, ns = ...
+ns = ns or {}
+
+local Strings = {
+  appName = "Raid Playbook",
+  allRaids = "« All raids",
+  pickRaidTitle = "Pick a raid",
+  pickRaidBody = "Choose a raid on the left, then a boss. Filter notes by role with the tabs above each strategy.",
+  noRaids = "No raids yet.",
+  noRaidsBody = "Strategies will appear here once they are added.",
+  noNotesForRole = "Nothing specific for this role on this boss. Check the All tab.",
+  everyoneBullet = "•",
+}
+
+ns.Strings = Strings
+return Strings
