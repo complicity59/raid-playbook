@@ -14,14 +14,26 @@ return {
     {
       name = "Loop: Geode Pulse x2, Unstable Amethyst, Crystal Breaker x3",
       notes = {
+        {
+          text = "Tank on the west side with the raid grouped behind the boss. On each [Unstable Amethyst], "
+            .. "everyone moves clockwise along the wall to the next spot.",
+          image = "amethrax-positions.png",
+          alt = "The tank holds Amethrax against the west wall, facing away from the raid. Melee, ranged and "
+            .. "healers group up east of the boss. Arrows show the path north and then east along the wall, "
+            .. "clockwise.",
+        },
         { text = "Only the tank faces him. [Crystal Breaker] is a frontal cone that knocks everyone in it back." },
-        { text = "When he drops a big [Unstable Amethyst], walk away from it." },
         {
           roles = { "tank" },
-          text = "[Crystal Breaker] wipes threat and leaves [Jagged Wounds]. Taunt right after each one: "
-            .. "one tank takes two, the other takes one.",
+          text = "[Crystal Breaker] wipes threat and leaves [Jagged Wounds]. Tank swap.",
         },
         { roles = { "tank" }, text = "Walk him clockwise along the wall." },
+        {
+          roles = { "tank" },
+          text = "While [Unstable Amethyst] is casting, move to the next position: he drops the crystal "
+            .. "and runs to you.",
+        },
+        { text = "During [Unstable Amethyst], move with the tank." },
         { roles = { "healer" }, text = "Top everyone up between the two [Geode Pulse] casts." },
       },
     },

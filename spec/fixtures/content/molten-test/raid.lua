@@ -3,5 +3,8 @@ return {
   id = "molten-test",
   name = "Molten Test",
   order = 2,
-  bosses = { "flame-lord", "tank-only" },
+  wings = {
+    { name = "First wing", bosses = { "flame-lord" } },
+    { name = "Second wing", bosses = { "tank-only" } },
+  },
 }

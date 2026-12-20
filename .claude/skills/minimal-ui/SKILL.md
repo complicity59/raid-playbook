@@ -60,9 +60,18 @@ achievable: every feature has to be built twice, so features are few.
 | Note (every class) | `.note.tag-<color key>`, `.tag` label, colored left border; label and color key from `Filter.tagFor`, color from `Theme.tagColor` | FontString with colored uppercase label prefix + 3px edge texture, same label and color |
 | Empty role | `.empty[data-empty-for]` | `Strings.noNotesForRole` FontString |
 | Raid marker | `.marker-<name>` with a colored Unicode glyph (`Theme.markers`) | the game's raid target icon texture |
-| Spell reference | `a.spell` link to the Wowhead Forever page (new tab), or plain `.spell` text without an ID | real game spell link: hover = `GameTooltip`, click = pinned tooltip, shift-click = link in chat |
+| Spell or item reference | `a.spell` (items also `.item`) link to the Wowhead Forever page (new tab), or plain `.spell` text without an ID | real game spell or item link: hover = `GameTooltip`, click = pinned tooltip, shift-click = link in chat |
+| Wing heading | `h2.wing` (muted, small, uppercase) above each wing's own `ol.list`, from `raid.lua` `wings` | sidebar row without a click handler: `GameFontHighlightSmall`, muted, uppercased, mouse disabled, one `GAP` above every wing but the first |
 | Boss icon | if any boss in the raid has an icon: `ol.with-icons`, 48px rows, a 40px icon slot on every row (empty `<span class="icon">` without one), names clamp to two lines | same rule: 48px buttons, 40px texture slot, label wraps to max two lines; other rows stay 22px |
 | Diagram | `<img class="diagram">` after the note text, full column width (`width`/`height` from the plan set only the aspect ratio), `alt` from content | pooled texture under the note text, `SetTexCoord` crops the power-of-two padding; the edge spans text and image |
+
+**Deliberate difference:** installing. Every web page's title bar has an "Install as addon" link
+(`Strings.installAddon`) to `install.html`, which links the zip of the exact version the site was built from
+(`downloads/RaidPlaybook-<version>.zip`) and explains how to install it. The addon has no counterpart: if you can
+see it, it's installed.
+
+**Deliberate difference:** source link. Every web page has a muted footer below the window linking the GitHub
+repository (`Strings.sourceCode`, `html.lua` `SOURCE_URL`). The addon has no footer.
 
 **Deliberate difference:** raid markers. The web doesn't ship the game's icon files (that would mean images), so it uses colored
 glyphs (★ ● ◆ ▲ ☾ ■ ✖ ☠). The addon uses the real textures.
@@ -71,9 +80,9 @@ glyphs (★ ● ◆ ▲ ☾ ■ ✖ ☠). The addon uses the real textures.
 limit). The web stretches them to the full content column from the original PNG, so they're easier to read on a
 wide screen. Both keep the same aspect ratio.
 
-**Deliberate difference:** spells. The addon uses real game spell links (tooltip on hover, click to pin,
+**Deliberate difference:** spells and items. The addon uses real game links (tooltip on hover, click to pin,
 shift-click into chat). The website can't show game tooltips without Wowhead's external script, so the name
-links to the spell's Wowhead page instead. Spells with an unknown ID (`false`) are plain colored text in both.
+links to the Wowhead page instead. References with an unknown ID (`false`) are plain colored text in both.
 
 ## Web: no framework, no build step beyond ours
 

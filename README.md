@@ -47,6 +47,7 @@ make check        # fmt-check + lint + test + build; run before committing
 make golden       # regenerate golden files after an intended output change
 make package      # dist/RaidPlaybook-<version>.zip and dist/raid-playbook-web-<version>.zip
 make install WOW_ADDONS=".../_forever_/Interface/AddOns"   # symlink the built addon into the client
+make deploy        # temporary: upload dist/web to the test nginx server (asks for host, user, key)
 ```
 
 Via nix directly: `nix build` produces both zips plus the site in `result/`, and `nix flake check` runs `make check`
@@ -69,6 +70,33 @@ a client restart. In game: `/rpb` toggles the window, `/rpb <raid-id> [boss-id]`
 
 Open `dist/web/index.html` in a browser. No server needed.
 
+### Publishing the site
+
+**Temporary:** this is a test server for validating the site until it moves to official infrastructure.
+
+The site is served by nginx on our own Ubuntu server. `make deploy` builds, then copies `dist/web/` to the
+server's document root with rsync over ssh. It asks for the server's address, username and private key file
+unless you pass them as `HOST`, `DEPLOY_USER` and `DEPLOY_KEY`:
+
+```sh
+make deploy HOST=203.0.113.10 DRY_RUN=1   # preview what would change
+make deploy                               # asks for the IP or DNS name, username and key file
+make deploy HOST=example.org DEPLOY_USER=ubuntu DEPLOY_KEY=~/.ssh/id_ed25519 DEPLOY_PATH=/var/www/raid-playbook
+```
+
+It also uploads `dist/RaidPlaybook-<version>.zip` to `DOWNLOAD_PATH` (default `/var/www/downloads`), keeping
+older zips. Every page's "Install as addon" link goes to `install.html`, which links
+`/downloads/RaidPlaybook-<version>.zip` for the version the site was built from. nginx needs a matching location:
+
+```nginx
+location /downloads/ {
+    alias /var/www/downloads/;
+}
+```
+
+`DEPLOY_PATH` defaults to `/var/www/html`, and the ssh user needs write access to it and to `DOWNLOAD_PATH`. The upload mirrors
+`dist/web/` exactly: files on the server that aren't in the build (like nginx's default page) are deleted.
+
 ## Adding a strategy
 
 1. For a new raid, `cp -r content/_example content/<raid-id>` and edit `raid.lua` (the `id` must match the
@@ -90,7 +118,7 @@ Limits: 1024x1024 and 400 KB per PNG. Diagrams display at up to 512x512 in both 
 best; screenshots get big fast. The build converts images for the addon (WoW needs TGA), so you only ever add PNGs.
 **New images need a full game restart** to show up in the addon; `/reload` isn't enough.
 
-Full schema, markup (`**bold**`, `{skull}` and the other raid markers, `[Spell Name]` links) and writing tips are in
+Full schema, markup (`**bold**`, `{skull}` and the other raid markers, `[Spell Name]` and `[Item Name]` links) and writing tips are in
 [`.claude/skills/content-pipeline/SKILL.md`](.claude/skills/content-pipeline/SKILL.md).
 
 ## Versioning

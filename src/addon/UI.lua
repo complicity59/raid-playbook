@@ -157,7 +157,9 @@ local function renderSidebar(raid, boss)
     tall = tall or b.icon ~= nil
   end
   local selectedTop, selectedBottom
+  -- A row without onClick is a wing heading: small muted text, not clickable, no hover.
   local function add(text, hex, selected, onClick, icon, isBoss)
+    local heading = onClick == nil
     local rowTall = (isBoss and tall) == true -- WoW setters want real booleans, not nil
     local height = rowTall and BOSS_ROW_H or ROW_H
     count = count + 1
@@ -174,15 +176,17 @@ local function renderSidebar(raid, boss)
     else
       b.icon:Hide()
     end
+    b.label:SetFontObject(heading and GameFontHighlightSmall or GameFontHighlight)
     b.label:SetText(text)
     setColor(b.label, hex)
+    b:EnableMouse(not heading)
     if selected then
       setColor(b.bg, C.selected)
       b.bg:Show()
     else
       b.bg:Hide()
     end
-    b.selected = selected == true
+    b.selected = selected == true or heading
     refreshHover(b)
     b.onClick = onClick
     b:Show()
@@ -198,7 +202,15 @@ local function renderSidebar(raid, boss)
       UI.Refresh()
     end)
     y = y - GAP
-    for _, b in ipairs(raid.bosses) do
+    local wing -- same as the web: a heading above each wing's bosses (raid.lua wings)
+    for i, b in ipairs(raid.bosses) do
+      if b.wing and (i == 1 or b.wing ~= wing) then
+        if i > 1 then
+          y = y - GAP
+        end
+        add(b.wing:find("|", 1, true) and b.wing or b.wing:upper(), C.muted, false, nil)
+      end
+      wing = b.wing
       local isCurrent = boss and b.id == boss.id
       add(b.name, isCurrent and C.accent or C.text, isCurrent, function()
         State.selectBoss(ns.Data, ns.state, b.id)
@@ -334,9 +346,12 @@ end
 -- Window
 
 -- Apply the saved (or default) position and size.
+-- Apply the saved (or default) position and size, on whole pixels so the text stays sharp. Positions saved by
+-- older versions may be fractional; they're rounded here too.
 local function restoreGeometry()
   frame:ClearAllPoints()
-  local p = ns.db.point
+  local p = State.windowPoint(ns.db.point)
+  ns.db.point = p
   if p then
     frame:SetPoint(p[1], UIParent, p[2], p[3], p[4])
   else
@@ -345,12 +360,14 @@ local function restoreGeometry()
   frame:SetSize(State.windowSize(ns.db.size))
 end
 
--- Moving and sizing both end here: remember where the window is and how big.
+-- Moving and sizing both end here: remember where the window is and how big, then snap the window onto those
+-- whole-pixel values (a drag leaves it at a fractional offset).
 local function saveGeometry(self)
   self:StopMovingOrSizing()
   local point, _, relativePoint, x, y = self:GetPoint()
-  ns.db.point = { point, relativePoint, x, y }
+  ns.db.point = State.windowPoint({ point, relativePoint, x, y })
   ns.db.size = { State.windowSize({ self:GetWidth(), self:GetHeight() }) }
+  restoreGeometry()
 end
 
 local function createWindow()
@@ -430,14 +447,18 @@ local function createWindow()
   frame.child:SetSize(contentW, 1)
   frame.scroll:SetScrollChild(frame.child)
 
-  -- Spell references in the text are real game spell links (see Markup.lua): hover shows the game's tooltip,
-  -- click pins it like a chat link, and shift-click puts the link in the chat box.
+  -- Spell and item references in the text are real game links (see Markup.lua): hover shows the game's
+  -- tooltip, click pins it like a chat link, and shift-click puts the link in the chat box.
   frame.child:SetHyperlinksEnabled(true)
   frame.child:SetScript("OnHyperlinkEnter", function(self, link)
-    local id = State.spellIdFromLink(link)
-    if id then
+    local kind, id = State.linkTarget(link)
+    if kind then
       GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-      GameTooltip:SetSpellByID(id)
+      if kind == "spell" then
+        GameTooltip:SetSpellByID(id)
+      else
+        GameTooltip:SetItemByID(id)
+      end
       GameTooltip:Show()
     end
   end)
@@ -445,13 +466,22 @@ local function createWindow()
     GameTooltip:Hide()
   end)
   frame.child:SetScript("OnHyperlinkClick", function(_, link, text, button)
-    local id = State.spellIdFromLink(link)
-    if not id then
+    local kind, id = State.linkTarget(link)
+    if not kind then
       return
     end
     if IsModifiedClick("CHATLINK") then
-      -- Insert the game's own link (correct name and brackets) rather than our display text.
-      ChatEdit_InsertLink(C_Spell.GetSpellLink(id))
+      -- Insert the game's own link (correct name, quality color and brackets) rather than our display text.
+      -- An item the client hasn't cached yet has no link; the click then does nothing.
+      local gameLink
+      if kind == "spell" then
+        gameLink = C_Spell.GetSpellLink(id)
+      else
+        gameLink = select(2, C_Item.GetItemInfo(id))
+      end
+      if gameLink then
+        ChatEdit_InsertLink(gameLink)
+      end
     else
       SetItemRef(link, text, button)
     end

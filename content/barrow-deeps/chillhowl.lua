@@ -6,6 +6,7 @@ return {
     .. "and swap tanks on [Bitter Cold] stacks.",
   spells = {
     ["Bitter Cold"] = 1302609,
+    ["Frigid Squall"] = 1302882,
     ["Rime Slam"] = 1302623,
     ["Snowlder Toss"] = 1302770,
     ["Stalagmite Upheaval"] = 1305105,
@@ -14,7 +15,18 @@ return {
     {
       name = "Whole fight",
       notes = {
-        { text = "He drags the raid in, then smashes everything within **20 yd**. Run out against the pull." },
+        {
+          text = "Tank and melee on the boss; healers and ranged spread out beside them. Walk him along the "
+            .. "wall to clean ground after each smash.",
+          image = "chillhowl-positions.png",
+          alt = "The tank holds Chillhowl near the southwest wall with three melee beside him. Healers and "
+            .. "ranged spread out in a box to the east. Arrows show the tank walking him northeast along the "
+            .. "wall.",
+        },
+        {
+          text = "[Frigid Squall]: run away from it, ideally toward where the tank pulls him next (see the "
+            .. "arrows above). Don't stand in the ice after he slams.",
+        },
         { text = "Spread **5 yd**: [Snowlder Toss] and [Stalagmite Upheaval] hit everyone within 5 yd." },
         { text = "Move off **Snowdrift** patches. They deal Frost damage every **2 sec**." },
         {
@@ -28,8 +40,8 @@ return {
           text = "Keep the active tank topped up. Heal the raid after each [Stalagmite Upheaval].",
         },
         {
-          roles = { "melee", "ranged" },
-          text = "Push damage. The longer he lives, the higher the tank stacks climb.",
+          roles = { "healer", "melee", "ranged" },
+          text = "When targeted with [Snowlder Toss], move away.",
         },
       },
     },

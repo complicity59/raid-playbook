@@ -35,6 +35,35 @@ a:focus-visible, .roles input:focus-visible + label { outline: 2px solid var(--a
 .brand { color: var(--accent); font-size: 18px; font-weight: 700; text-decoration: none; }
 .version { color: var(--muted); font-size: 13px; }
 .crumb { color: var(--muted); }
+.install {
+  margin-left: auto;
+  padding: 2px var(--space-sm);
+  background: var(--accent);
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.install:hover { filter: brightness(1.15); }
+
+/* Footer below the window: link to the source code. */
+.source { margin: 0 auto 24px; text-align: center; font-size: 13px; }
+.source a { color: var(--muted); }
+.source a:hover { color: var(--text); }
+
+/* Install page. */
+.content h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: 15px; color: var(--accent); }
+.steps { margin: 0; padding-left: 1.5em; }
+.steps li { margin-bottom: var(--space-sm); }
+.download {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-md);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  text-decoration: none;
+}
+.download:hover { background: var(--hover); }
+code { color: var(--accent); overflow-wrap: anywhere; }
 
 /* Sidebar: raid list, or "All raids" plus the boss list. */
 .sidebar {
@@ -57,6 +86,16 @@ a:focus-visible, .roles input:focus-visible + label { outline: 2px solid var(--a
 .list a:hover, .back:hover { background: var(--hover); }
 .list a[aria-current] { background: var(--selected); color: var(--accent); }
 .back { color: var(--muted); margin-bottom: var(--space-sm); }
+/* Wing headings in a raid's boss list (raid.lua wings). */
+.wing {
+  margin: var(--space-sm) 0 2px;
+  padding: 0 var(--space-sm);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: var(--row-height);
+  text-transform: uppercase;
+  color: var(--muted);
+}
 /* Raids with boss icons: tall rows, a fixed icon slot on every row, names wrapping to at most two lines. */
 .with-icons a {
   display: flex;

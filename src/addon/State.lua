@@ -80,9 +80,13 @@ function State.selectRole(state, roleId)
   return true
 end
 
--- The spell ID in a game spell link ("spell:1302623:0"), or nil for any other link type.
-function State.spellIdFromLink(link)
-  return tonumber((link or ""):match("^spell:(%d+)"))
+-- What a game link from our text points at: "spell", id for "spell:1302623:0" and "item", id for
+-- "item:6453"; nil for any other link type.
+function State.linkTarget(link)
+  local kind, id = (link or ""):match("^(%a+):(%d+)")
+  if kind == "spell" or kind == "item" then
+    return kind, tonumber(id)
+  end
 end
 
 -- Keep a scroll offset within 0..(content - view).
@@ -112,6 +116,19 @@ function State.windowSize(saved)
   end
   return clamp(saved[1], size.windowMinWidth, size.windowMaxWidth),
     clamp(saved[2], size.windowMinHeight, size.windowMaxHeight)
+end
+
+-- The window position to save and restore: { point, relativePoint, x, y } with x and y rounded to whole
+-- pixels, or nil if `saved` isn't a valid position. A fractional offset (what GetPoint reports after a drag)
+-- puts every FontString between screen pixels and the text renders blurry.
+function State.windowPoint(saved)
+  if type(saved) ~= "table" or type(saved[1]) ~= "string" or type(saved[2]) ~= "string" then
+    return nil
+  end
+  if type(saved[3]) ~= "number" or type(saved[4]) ~= "number" then
+    return nil
+  end
+  return { saved[1], saved[2], math.floor(saved[3] + 0.5), math.floor(saved[4] + 0.5) }
 end
 
 -- Copy the parts of the state worth remembering into SavedVariables.

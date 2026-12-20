@@ -7,6 +7,9 @@ return {
     ["Molten Blast"] = 12345,
     ["Ember Rain"] = false, -- ID unknown: rendered as plain spell-colored text
   },
+  items = {
+    ["Fire Protection Potion"] = 6049,
+  },
   phases = {
     {
       name = "Phase 1",
@@ -21,7 +24,7 @@ return {
       name = "Phase 2 (tank and healer only)",
       notes = {
         { roles = { "tank" }, text = "Second tank note." },
-        { roles = { "healer", "tank" }, text = "Shared healer and tank note." },
+        { roles = { "healer", "tank" }, text = "Shared healer and tank note. Drink a [Fire Protection Potion]." },
       },
     },
   },

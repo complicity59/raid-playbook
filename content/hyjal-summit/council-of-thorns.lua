@@ -2,55 +2,100 @@ return {
   id = "council-of-thorns",
   name = "Council of Thorns",
   icon = "council-of-thorns.png",
-  summary = "Four tanks, four druids kept apart: Sendariel alone at the bottom of the ramp, the other three "
-    .. "up top. Kick Tranquility, kite treants.",
+  summary = "Four druids on one shared health pool, each tanked apart: **Elder Sendariel** alone at the bottom "
+    .. "of the ramp, the other three up top. Kick every [Tranquility] and focus **Baelin Ashleaf**.",
   spells = {
+    ["Barkskin"] = 1289128,
+    ["Empowering Roar"] = 1289145,
     ["Force of Nature"] = 1281765,
     ["Hurricane"] = 1289130,
+    ["Mass Insect Swarm"] = 1289133,
+    ["Maul"] = 1289144,
+    ["Moonfire"] = 1280468,
+    ["Starsurge"] = 1280472,
+    ["Tiger's Fury"] = 1289238,
     ["Tranquility"] = 1280634,
   },
   phases = {
     {
-      name = "Setup",
+      name = "Whole fight",
       notes = {
         { text = "Roster: **4 tanks, 5 healers, 11 DPS**." },
-        { text = "The encounter resets if you leave the Emerald Antechamber (Dec 17 hotfix)." },
         {
-          text = "They share one health pool, so don't stack them. Lower area: **Elder Sendariel**. "
-            .. "Upper area: **Baelin Ashleaf** (feral), **Mave Whisperwind** (resto), **Lady Starsong**.",
+          text = "All four druids share one health pool. Keep them apart: each has a **20 yd** aura that buffs "
+            .. "the others.",
+        },
+        {
+          text = "Lower area: **Elder Sendariel**. Upper area: **Baelin Ashleaf**, **Mave Whisperwind** and "
+            .. "**Lady Starsong**.",
+        },
+        { roles = { "tank" }, text = "One tank per druid. Pick yours up and take it to its spot." },
+      },
+    },
+    {
+      name = "Baelin Ashleaf (feral)",
+      notes = {
+        {
+          text = "Most DPS focus **Baelin**. After bear form he's stunned for **10 sec** and takes **25%** more damage: burn him.",
+        },
+        {
+          roles = { "tank" },
+          text = "Tank him behind a pillar so his [Empowering Roar] can't reach the other druids.",
+        },
+        { roles = { "tank" }, text = "[Maul] hits for **10k+**: be near full health for each one." },
+        { roles = { "healer" }, text = "Dedicated healer on Baelin's tank: keep them topped for [Maul]." },
+        { roles = { "ranged" }, text = "**Hunters:** Tranquilizing Shot every [Tiger's Fury]." },
+      },
+    },
+    {
+      name = "Mave Whisperwind (resto)",
+      notes = {
+        { text = "Interrupt **every** [Tranquility] (about every **20 sec**)." },
+        {
+          roles = { "tank" },
+          text = "Mave's tank kicks [Tranquility] **before** the channel starts. A warrior can solo-kick it; "
+            .. "otherwise assign **1-2** kickers.",
         },
       },
     },
     {
-      name = "Lower area: Elder Sendariel",
+      name = "Lady Starsong (balance)",
       notes = {
-        { text = "[Hurricane] hits players within about **40 yd**. Keep the main raid out of range." },
+        { text = "[Mass Insect Swarm] poisons about **10** players: **druids, shamans and paladins** cure it asap." },
         {
-          text = "Kite [Force of Nature] treants for as long as needed with slows, roots and stuns. "
-            .. "Kiting worked; the intended ground-effect trick is unconfirmed.",
+          roles = { "tank" },
+          text = "Dispelling [Moonfire] leaves a pool under you: step out of it. Line of sight doesn't stop her casts.",
         },
-        { roles = { "tank" }, text = "One tank holds Sendariel at the bottom of the ramp." },
-        { roles = { "healer" }, text = "Dedicated healers stay with the Sendariel group." },
-        { roles = { "ranged" }, text = "Hunters (and possibly a Mage) go down with Sendariel and handle the treants." },
+        {
+          roles = { "healer" },
+          text = "Dedicated healer on Starsong's tank: [Starsurge] hits for about **4k** arcane.",
+        },
       },
     },
     {
-      name = "Upper area: three druids",
+      name = "Elder Sendariel (lower area)",
       notes = {
-        { text = "Most DPS focus **Baelin Ashleaf** (feral)." },
+        { text = "[Hurricane] hits players within about **40 yd**: keep the main raid out of range." },
         {
-          roles = { "tank" },
-          text = "Three tanks, one per boss, kept apart. Heavy tank damage: plan cooldowns with healers.",
+          text = "[Barkskin] (**75%** less damage) can land on him or a treant: don't hit that target. Swap to "
+            .. "another one.",
+        },
+        {
+          text = "Kite [Force of Nature] treants with slows, roots and stuns, and AoE them down when they're "
+            .. "grouped.",
         },
         {
           roles = { "tank" },
-          text = "Mave's tank interrupts [Tranquility] **before** the channel starts. A Warrior can solo-kick it.",
+          text = "Hold Sendariel at the bottom of the ramp. A paladin's Consecration picks up the treants.",
         },
         {
-          roles = { "tank" },
-          text = "Lady Starsong: line of sight **no longer** avoids her casts (Dec 16 hotfix). Plan healing for her tank.",
+          roles = { "healer" },
+          text = "Dedicated healers stay with the Sendariel group. His aura cuts healing by **15%**.",
         },
-        { roles = { "ranged" }, text = "Hunters: Tranquilizing Shot on Baelin's enrage." },
+        {
+          roles = { "ranged" },
+          text = "**Hunters** (and possibly a mage) go down with Sendariel and handle the treants.",
+        },
       },
     },
   },

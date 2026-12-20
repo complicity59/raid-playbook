@@ -85,10 +85,56 @@ describe("Schema", function()
     end)
   end)
 
+  describe("wings", function()
+    local function raid(fields)
+      fields.id, fields.name, fields.order = "raid", "R", 1
+      return fields
+    end
+
+    it("accepts wings in place of bosses, and lists their bosses in order", function()
+      local r = raid({ wings = { { name = "A", bosses = { "x", "y" } }, { name = "B", bosses = { "z" } } } })
+      assert.same({}, Schema.validateRaid(r))
+      assert.same({
+        { id = "x", wing = "A", path = "wings[1].bosses[1]" },
+        { id = "y", wing = "A", path = "wings[1].bosses[2]" },
+        { id = "z", wing = "B", path = "wings[2].bosses[1]" },
+      }, Schema.bossEntries(r))
+    end)
+
+    it("rejects bad wings and duplicates across wings", function()
+      assert.same(
+        { "wings: use either bosses or wings, not both" },
+        Schema.validateRaid(raid({ bosses = { "x" }, wings = { { name = "A", bosses = { "y" } } } }))
+      )
+      assert.same(
+        {
+          "wings[1].name: must be a non-empty string",
+          'wings[2].bosses[1]: duplicate boss "x"',
+          "wings[3].colour: unknown field",
+          "wings[3].bosses: must be a non-empty list of boss ids",
+        },
+        Schema.validateRaid(raid({
+          wings = {
+            { bosses = { "x" } },
+            { name = "B", bosses = { "x" } },
+            { name = "C", bosses = {}, colour = 1 },
+          },
+        }))
+      )
+    end)
+
+    it("names the wing entry of a missing boss file", function()
+      assert.same(
+        { "wings[1].bosses[2]: no file b.lua" },
+        Schema.checkBossFiles(raid({ wings = { { name = "A", bosses = { "a", "b" } } } }), { "a" })
+      )
+    end)
+  end)
+
   describe("checkBossFiles", function()
     it("reports missing and unlisted boss files", function()
       assert.same(
-        { "bosses[2]: no file b.lua", "orphan.lua: not listed in raid.lua bosses" },
+        { "bosses[2]: no file b.lua", "orphan.lua: not listed in raid.lua bosses or wings" },
         Schema.checkBossFiles({ bosses = { "a", "b" } }, { "a", "orphan" })
       )
     end)
@@ -120,7 +166,7 @@ describe("Schema spells", function()
 
   it("rejects unknown and unused spells", function()
     assert.same({
-      "phases[1].notes[1].text: unknown spell [Frostbolt] (add it to this boss's spells)",
+      "phases[1].notes[1].text: unknown spell or item [Frostbolt] (add it to this boss's spells or items)",
       'spells["Blizzard"]: never used; reference it as [Blizzard] or remove it',
     }, Schema.validateBoss(boss({ Blizzard = 1311628 }, "[Frostbolt]"), "boss"))
   end)
@@ -137,5 +183,28 @@ describe("Schema spells", function()
   it("requires spells to be a name-keyed table", function()
     local errors = Schema.validateBoss(boss({ 1302623 }, "x"), "boss")
     assert.same({ 'spells: must be a table like { ["Spell Name"] = 1234567 }' }, errors)
+  end)
+
+  local function withItems(items, text)
+    local b = boss({ ["Rime Slam"] = 1302623 }, "[Rime Slam] " .. text)
+    b.items = items
+    return b
+  end
+
+  it("accepts item IDs and false for unknown IDs", function()
+    local b = withItems({ ["Strong Anti-Venom"] = 6453, Mystery = false }, "[Strong Anti-Venom] [Mystery]")
+    assert.same({}, Schema.validateBoss(b, "boss"))
+  end)
+
+  it("rejects bad, unused and duplicate items", function()
+    assert.same({
+      'items["Bad"]: must be the in-game item ID (a positive whole number), or false while it is unknown',
+      'items["Rime Slam"]: is also in spells; a name can only be one of them',
+      'items["Unused"]: never used; reference it as [Unused] or remove it',
+    }, Schema.validateBoss(withItems({ Bad = 1.5, ["Rime Slam"] = 1, Unused = 2 }, "x"), "boss"))
+    assert.same(
+      { 'items: must be a table like { ["Item Name"] = 1234567 }' },
+      Schema.validateBoss(withItems({ 6453 }, "x"), "boss")
+    )
   end)
 end)

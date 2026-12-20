@@ -1,5 +1,5 @@
--- Inline markup for content text: **bold**, {marker} raid target icons and [Spell Name] references to the
--- boss's `spells` list (name -> in-game spell ID, or false while the ID is unknown). Everything else is literal.
+-- Inline markup for content text: **bold**, {marker} raid target icons and [Name] references to the boss's
+-- `spells` or `items` list (name -> in-game ID, or false while the ID is unknown). Everything else is literal.
 -- Rendering happens at build time for every target, so the addon never parses markup in game.
 local _, ns = ...
 ns = ns or {}
@@ -21,13 +21,14 @@ Markup.markers = {
 -- Marker names in index order, for deterministic iteration.
 Markup.markerNames = { "star", "circle", "diamond", "triangle", "moon", "square", "cross", "skull" }
 
--- Where the website links spells that have an ID.
+-- Where the website links spells and items that have an ID.
 Markup.SPELL_URL = "https://www.wowhead.com/forever/spell="
+Markup.ITEM_URL = "https://www.wowhead.com/forever/item="
 
--- Split text into { type = "text" | "bold" | "marker" | "spell", value = ... } tokens. "bold" tokens toggle.
--- `spells` is the boss's spells table (name -> id or false), or nil where spell references aren't allowed.
--- Returns tokens, errors (a list of strings, empty when the text is well-formed).
-function Markup.tokenize(text, spells)
+-- Split text into { type = "text" | "bold" | "marker" | "spell" | "item", value = ... } tokens. "bold" tokens
+-- toggle. `spells` and `items` are the boss's tables (name -> id or false); `spells` is nil where references
+-- aren't allowed. A name is looked up in spells first. Returns tokens, errors (empty when well-formed).
+function Markup.tokenize(text, spells, items)
   local tokens, errors = {}, {}
   local i, n, bold = 1, #text, false
   local function push(kind, value)
@@ -64,11 +65,14 @@ function Markup.tokenize(text, spells)
       if name and spells and spells[name] ~= nil then
         push("spell", name)
         i = e + 1
+      elseif name and spells and items and items[name] ~= nil then
+        push("item", name)
+        i = e + 1
       else
         if not e then
           errors[#errors + 1] = "unclosed ["
         elseif spells then
-          errors[#errors + 1] = "unknown spell [" .. name .. "] (add it to this boss's spells)"
+          errors[#errors + 1] = "unknown spell or item [" .. name .. "] (add it to this boss's spells or items)"
         else
           errors[#errors + 1] = "spell references are not allowed here: [" .. name .. "]"
         end
@@ -86,26 +90,44 @@ function Markup.tokenize(text, spells)
   return tokens, errors
 end
 
-function Markup.validate(text, spells)
-  local _, errors = Markup.tokenize(text, spells)
+function Markup.validate(text, spells, items)
+  local _, errors = Markup.tokenize(text, spells, items)
   return errors
 end
 
--- Spell names referenced by `text`, in order of appearance (may repeat).
-function Markup.spellsUsed(text, spells)
+-- Names of the given kind ("spell" or "item") referenced by `text`, in order of appearance (may repeat).
+function Markup.referencesUsed(text, kind, spells, items)
   local names = {}
-  for _, token in ipairs((Markup.tokenize(text, spells))) do
-    if token.type == "spell" then
+  for _, token in ipairs((Markup.tokenize(text, spells, items))) do
+    if token.type == kind then
       names[#names + 1] = token.value
     end
   end
   return names
 end
 
+function Markup.spellsUsed(text, spells, items)
+  return Markup.referencesUsed(text, "spell", spells, items)
+end
+
 local function escapeHtml(s)
   return (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub('"', "&quot;"))
 end
 Markup.escapeHtml = escapeHtml
+
+local function htmlReference(name, id, url, class)
+  if not id then
+    return '<span class="' .. class .. '">' .. escapeHtml(name) .. "</span>"
+  end
+  return '<a class="'
+    .. class
+    .. '" href="'
+    .. url
+    .. id
+    .. '" target="_blank" rel="noopener">'
+    .. escapeHtml(name)
+    .. "</a>"
+end
 
 local function wowColor(name)
   return "|cff" .. ns.Theme.colors[name]:sub(2)
@@ -131,6 +153,13 @@ local renderers = {
         or (wowColor("spell") .. shown .. "|r")
       return state.bold and (out .. wowColor("accent")) or out
     end,
+    -- Items work the same way, with a game item link (the game's item tooltip on hover).
+    item = function(name, items, state)
+      local id, shown = items[name], name:gsub("|", "||")
+      local out = id and (wowColor("spell") .. "|Hitem:" .. id .. "|h" .. shown .. "|h|r")
+        or (wowColor("spell") .. shown .. "|r")
+      return state.bold and (out .. wowColor("accent")) or out
+    end,
   },
   html = {
     text = escapeHtml,
@@ -141,18 +170,12 @@ local renderers = {
       local label = Markup.markers[name].label
       return '<span class="marker marker-' .. name .. '" role="img" aria-label="' .. label .. '"></span>'
     end,
-    -- Links to the spell's Wowhead page when the ID is known.
+    -- Links to the spell's or item's Wowhead page when the ID is known.
     spell = function(name, spells)
-      local id = spells[name]
-      if not id then
-        return '<span class="spell">' .. escapeHtml(name) .. "</span>"
-      end
-      return '<a class="spell" href="'
-        .. Markup.SPELL_URL
-        .. id
-        .. '" target="_blank" rel="noopener">'
-        .. escapeHtml(name)
-        .. "</a>"
+      return htmlReference(name, spells[name], Markup.SPELL_URL, "spell")
+    end,
+    item = function(name, items)
+      return htmlReference(name, items[name], Markup.ITEM_URL, "spell item")
     end,
   },
   -- For places that cannot hold markup: <title>, aria labels.
@@ -169,20 +192,23 @@ local renderers = {
     spell = function(name)
       return name
     end,
+    item = function(name)
+      return name
+    end,
   },
 }
 
--- Render text for "wow", "html" or "plain". `spells` is the boss's spells table, needed only when the text
--- references spells. Malformed markup renders literally (validation reports it).
-function Markup.render(text, target, spells)
+-- Render text for "wow", "html" or "plain". `spells` and `items` are the boss's tables, needed only when the
+-- text references them. Malformed markup renders literally (validation reports it).
+function Markup.render(text, target, spells, items)
   local r = assert(renderers[target], "unknown markup target")
-  local tokens = Markup.tokenize(text, spells)
+  local tokens = Markup.tokenize(text, spells, items)
   local out, state = {}, { bold = false }
   for _, token in ipairs(tokens) do
     if token.type == "bold" then
       state.bold = token.value
     end
-    out[#out + 1] = r[token.type](token.value, spells, state)
+    out[#out + 1] = r[token.type](token.value, token.type == "item" and items or spells, state)
   end
   if state.bold then
     out[#out + 1] = r.bold(false)

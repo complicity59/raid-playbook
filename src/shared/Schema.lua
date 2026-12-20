@@ -5,8 +5,9 @@ ns = ns or {}
 
 local Schema = {}
 
-local RAID_KEYS = { id = true, name = true, order = true, bosses = true }
-local BOSS_KEYS = { id = true, name = true, icon = true, summary = true, spells = true, phases = true }
+local RAID_KEYS = { id = true, name = true, order = true, bosses = true, wings = true }
+local WING_KEYS = { name = true, bosses = true }
+local BOSS_KEYS = { id = true, name = true, icon = true, summary = true, spells = true, items = true, phases = true }
 local PHASE_KEYS = { name = true, notes = true }
 local NOTE_KEYS = { text = true, roles = true, image = true, alt = true }
 
@@ -64,17 +65,21 @@ local function checkId(value, path, err)
   return true
 end
 
-local function checkText(value, path, err, spells)
+-- `refs` (optional) is { spell = { defined, used }, item = { defined, used } } from validateReferences.
+local function checkText(value, path, err, refs)
   if type(value) ~= "string" or not value:find("%S") then
     err(path, "must be a non-empty string")
     return
   end
-  for _, problem in ipairs(ns.Markup.validate(value, spells and spells.defined)) do
+  local spells, items = refs and refs.spell.defined, refs and refs.item.defined
+  for _, problem in ipairs(ns.Markup.validate(value, spells, items)) do
     err(path, problem)
   end
-  if spells then
-    for _, name in ipairs(ns.Markup.spellsUsed(value, spells.defined)) do
-      spells.used[name] = true
+  if refs then
+    for _, kind in ipairs({ "spell", "item" }) do
+      for _, name in ipairs(ns.Markup.referencesUsed(value, kind, spells, items)) do
+        refs[kind].used[name] = true
+      end
     end
   end
 end
@@ -106,30 +111,70 @@ function Schema.validateRaid(raid, dirName)
   if type(raid.order) ~= "number" then
     err("order", "must be a number")
   end
-  if not isArray(raid.bosses) or #raid.bosses == 0 then
-    err("bosses", "must be a non-empty list of boss ids")
-  else
-    local seen = {}
-    for i, id in ipairs(raid.bosses) do
-      local path = "bosses[" .. i .. "]"
-      if checkId(id, path, err) then
+  local seen = {}
+  local function checkBossList(list, path)
+    if not isArray(list) or #list == 0 then
+      err(path, "must be a non-empty list of boss ids")
+      return
+    end
+    for i, id in ipairs(list) do
+      local p = path .. "[" .. i .. "]"
+      if checkId(id, p, err) then
         if seen[id] then
-          err(path, 'duplicate boss "' .. id .. '"')
+          err(p, 'duplicate boss "' .. id .. '"')
         end
         seen[id] = true
       end
     end
   end
+  if raid.bosses ~= nil and raid.wings ~= nil then
+    err("wings", "use either bosses or wings, not both")
+  elseif raid.wings ~= nil then
+    if not isArray(raid.wings) or #raid.wings == 0 then
+      err("wings", 'must be a non-empty list like { { name = "...", bosses = { ... } } }')
+    else
+      for i, wing in ipairs(raid.wings) do
+        local path = "wings[" .. i .. "]"
+        if type(wing) ~= "table" then
+          err(path, 'must be a table like { name = "...", bosses = { ... } }')
+        else
+          checkKeys(wing, WING_KEYS, path, err)
+          checkText(wing.name, join(path, "name"), err)
+          checkBossList(wing.bosses, join(path, "bosses"))
+        end
+      end
+    end
+  else
+    checkBossList(raid.bosses, "bosses")
+  end
   return errors
 end
 
-local function validateNote(note, path, err, spells)
+-- A valid raid's bosses in display order, as { id =, wing =, path = } (wing is nil for a raid without wings;
+-- path is where the id is written in raid.lua, for error messages).
+function Schema.bossEntries(raid)
+  local entries = {}
+  if raid.wings then
+    for w, wing in ipairs(raid.wings) do
+      for i, id in ipairs(wing.bosses) do
+        entries[#entries + 1] = { id = id, wing = wing.name, path = "wings[" .. w .. "].bosses[" .. i .. "]" }
+      end
+    end
+  else
+    for i, id in ipairs(raid.bosses or {}) do
+      entries[#entries + 1] = { id = id, path = "bosses[" .. i .. "]" }
+    end
+  end
+  return entries
+end
+
+local function validateNote(note, path, err, refs)
   if type(note) ~= "table" then
     err(path, 'must be a table like { text = "..." }')
     return
   end
   checkKeys(note, NOTE_KEYS, path, err)
-  checkText(note.text, join(path, "text"), err, spells)
+  checkText(note.text, join(path, "text"), err, refs)
   if note.image ~= nil then
     checkImage(note.image, join(path, "image"), err)
     if type(note.alt) ~= "string" or not note.alt:find("%S") then
@@ -157,27 +202,43 @@ local function validateNote(note, path, err, spells)
   end
 end
 
--- Validate boss.spells and return { defined = name -> id or false, used = {} } for checking references.
-local function validateSpells(spells, err)
+-- Validate boss.spells or boss.items (`key`, for `kind` "spell" or "item") and return
+-- { defined = name -> id or false, used = {} } for checking references.
+local function validateReferenceTable(tbl, key, kind, err)
   local result = { defined = {}, used = {} }
-  if spells == nil then
+  if tbl == nil then
     return result
   end
-  if type(spells) ~= "table" or isArray(spells) and #spells > 0 then
-    err("spells", 'must be a table like { ["Spell Name"] = 1234567 }')
+  local Kind = kind:sub(1, 1):upper() .. kind:sub(2)
+  if type(tbl) ~= "table" or isArray(tbl) and #tbl > 0 then
+    err(key, 'must be a table like { ["' .. Kind .. ' Name"] = 1234567 }')
     return result
   end
-  for _, name in ipairs(sortedKeys(spells)) do
-    local id, path = spells[name], 'spells["' .. name .. '"]'
+  for _, name in ipairs(sortedKeys(tbl)) do
+    local id, path = tbl[name], key .. '["' .. name .. '"]'
     if not name:find("%S") or name:find("[%[%]|]") then
-      err(path, "spell names must be non-empty and cannot contain [ ] or |")
+      err(path, kind .. " names must be non-empty and cannot contain [ ] or |")
     elseif id ~= false and (type(id) ~= "number" or id < 1 or id ~= math.floor(id)) then
-      err(path, "must be the in-game spell ID (a positive whole number), or false while it is unknown")
+      err(path, "must be the in-game " .. kind .. " ID (a positive whole number), or false while it is unknown")
     else
       result.defined[name] = id
     end
   end
   return result
+end
+
+local function validateReferences(boss, err)
+  local refs = {
+    spell = validateReferenceTable(boss.spells, "spells", "spell", err),
+    item = validateReferenceTable(boss.items, "items", "item", err),
+  }
+  for _, name in ipairs(sortedKeys(refs.item.defined)) do
+    if refs.spell.defined[name] ~= nil then
+      err('items["' .. name .. '"]', "is also in spells; a name can only be one of them")
+      refs.item.defined[name] = nil
+    end
+  end
+  return refs
 end
 
 function Schema.validateBoss(boss, fileId)
@@ -194,8 +255,8 @@ function Schema.validateBoss(boss, fileId)
   if boss.icon ~= nil then
     checkImage(boss.icon, "icon", err)
   end
-  local spells = validateSpells(boss.spells, err)
-  checkText(boss.summary, "summary", err, spells)
+  local refs = validateReferences(boss, err)
+  checkText(boss.summary, "summary", err, refs)
   if not isArray(boss.phases) or #boss.phases == 0 then
     err("phases", "must be a non-empty list")
     return errors
@@ -206,19 +267,21 @@ function Schema.validateBoss(boss, fileId)
       err(path, 'must be a table like { name = "...", notes = { ... } }')
     else
       checkKeys(phase, PHASE_KEYS, path, err)
-      checkText(phase.name, join(path, "name"), err, spells)
+      checkText(phase.name, join(path, "name"), err, refs)
       if not isArray(phase.notes) or #phase.notes == 0 then
         err(join(path, "notes"), "must be a non-empty list")
       else
         for j, note in ipairs(phase.notes) do
-          validateNote(note, join(path, "notes[" .. j .. "]"), err, spells)
+          validateNote(note, join(path, "notes[" .. j .. "]"), err, refs)
         end
       end
     end
   end
-  for _, name in ipairs(sortedKeys(spells.defined)) do
-    if not spells.used[name] then
-      err('spells["' .. name .. '"]', "never used; reference it as [" .. name .. "] or remove it")
+  for _, kind in ipairs({ "spell", "item" }) do
+    for _, name in ipairs(sortedKeys(refs[kind].defined)) do
+      if not refs[kind].used[name] then
+        err(kind .. 's["' .. name .. '"]', "never used; reference it as [" .. name .. "] or remove it")
+      end
     end
   end
   return errors
@@ -229,20 +292,21 @@ end
 function Schema.checkBossFiles(raid, fileIds)
   local errors, err = collector()
   local listed, present = {}, {}
-  for _, id in ipairs(raid.bosses or {}) do
-    listed[id] = true
+  local entries = Schema.bossEntries(raid)
+  for _, e in ipairs(entries) do
+    listed[e.id] = true
   end
   for _, id in ipairs(fileIds) do
     present[id] = true
   end
-  for i, id in ipairs(raid.bosses or {}) do
-    if not present[id] then
-      err("bosses[" .. i .. "]", "no file " .. id .. ".lua")
+  for _, e in ipairs(entries) do
+    if not present[e.id] then
+      err(e.path, "no file " .. e.id .. ".lua")
     end
   end
   for _, id in ipairs(fileIds) do
     if not listed[id] then
-      err(id .. ".lua", "not listed in raid.lua bosses")
+      err(id .. ".lua", "not listed in raid.lua bosses or wings")
     end
   end
   return errors

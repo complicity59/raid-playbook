@@ -75,7 +75,10 @@ describe("Markup spells", function()
   end)
 
   it("reports unknown spells, missing spell lists and unclosed brackets", function()
-    assert.same({ "unknown spell [Frostbolt] (add it to this boss's spells)" }, Markup.validate("[Frostbolt]", {}))
+    assert.same(
+      { "unknown spell or item [Frostbolt] (add it to this boss's spells or items)" },
+      Markup.validate("[Frostbolt]", {})
+    )
     assert.same({ "spell references are not allowed here: [Rime Slam]" }, Markup.validate("[Rime Slam]"))
     assert.same({ "unclosed [" }, Markup.validate("oops [", {}))
   end)
@@ -117,5 +120,47 @@ describe("Markup spells", function()
 
   it("renders plain spell names", function()
     assert.equal("Avoid Snowdrift", Markup.render("Avoid [Snowdrift]", "plain", spells))
+  end)
+end)
+
+describe("Markup items", function()
+  local Markup
+  local spells = { ["Rime Slam"] = 1302623 }
+  local items = { ["Strong Anti-Venom"] = 6453, ["Mystery Potion"] = false }
+  before_each(function()
+    Markup = load.shared().Markup
+  end)
+
+  it("resolves names in items as well as spells", function()
+    assert.same({}, Markup.validate("[Rime Slam] then [Strong Anti-Venom]", spells, items))
+    assert.same(
+      { "Strong Anti-Venom" },
+      Markup.referencesUsed("[Rime Slam] [Strong Anti-Venom]", "item", spells, items)
+    )
+    assert.same({ "Rime Slam" }, Markup.spellsUsed("[Rime Slam] [Strong Anti-Venom]", spells, items))
+  end)
+
+  it("renders a real game item link in WoW", function()
+    assert.equal(
+      "|cff71d5ff|Hitem:6453|hStrong Anti-Venom|h|r",
+      Markup.render("[Strong Anti-Venom]", "wow", spells, items)
+    )
+    assert.equal("|cff71d5ffMystery Potion|r", Markup.render("[Mystery Potion]", "wow", spells, items))
+  end)
+
+  it("links items to Wowhead on the web", function()
+    assert.equal(
+      '<a class="spell item" href="https://www.wowhead.com/forever/item=6453" target="_blank" rel="noopener">'
+        .. "Strong Anti-Venom</a>",
+      Markup.render("[Strong Anti-Venom]", "html", spells, items)
+    )
+    assert.equal(
+      '<span class="spell item">Mystery Potion</span>',
+      Markup.render("[Mystery Potion]", "html", spells, items)
+    )
+  end)
+
+  it("renders plain item names", function()
+    assert.equal("Use Strong Anti-Venom", Markup.render("Use [Strong Anti-Venom]", "plain", spells, items))
   end)
 end)

@@ -144,7 +144,8 @@ function Build.loadContent(ns, contentDir, includeExamples)
           report(raidPath, ns.Schema.checkBossFiles(raid, fileIds))
 
           local bosses, images = {}, {}
-          for _, id in ipairs(raid.bosses) do
+          for _, entry in ipairs(ns.Schema.bossEntries(raid)) do
+            local id = entry.id
             local bossPath = raidDir .. "/" .. id .. ".lua"
             if lfs.attributes(bossPath, "mode") == "file" then
               local boss, bossErr = loadData(bossPath)
@@ -155,6 +156,7 @@ function Build.loadContent(ns, contentDir, includeExamples)
                 report(bossPath, bossErrors)
                 if #bossErrors == 0 then
                   loadImages(ns, raidDir, boss, images, report, bossPath)
+                  boss.wing = entry.wing -- set after validation: it comes from raid.lua, not the boss file
                 end
                 bosses[#bosses + 1] = boss
               end
@@ -186,24 +188,28 @@ end
 
 -- The addon's view of the content: same shape, text pre-rendered with WoW escapes.
 function Build.addonData(ns, raids, version)
-  local function wow(text, spells)
-    return ns.Markup.render(text, "wow", spells)
+  local function wow(text, spells, items)
+    return ns.Markup.render(text, "wow", spells, items)
   end
   local data = { version = version, raids = {} }
   for _, raid in ipairs(raids) do
     local r = { id = raid.id, name = wow(raid.name), bosses = {} }
     local textures = TEXTURE_ROOT .. raid.id .. "\\"
     for _, boss in ipairs(raid.bosses) do
-      -- Spell references become real |Hspell:ID|h links in the text, so the addon needs no spell table.
-      local spells = boss.spells or {}
-      local b = { id = boss.id, name = wow(boss.name), summary = wow(boss.summary, spells), phases = {} }
+      -- Spell and item references become real |Hspell:ID|h / |Hitem:ID|h links in the text, so the addon
+      -- needs no lookup tables.
+      local spells, items = boss.spells or {}, boss.items or {}
+      local b = { id = boss.id, name = wow(boss.name), summary = wow(boss.summary, spells, items), phases = {} }
       if boss.icon then
         b.icon = textures .. "icon-" .. boss.icon:gsub("%.png$", "")
       end
+      if boss.wing then
+        b.wing = wow(boss.wing)
+      end
       for _, phase in ipairs(boss.phases) do
-        local p = { name = wow(phase.name, spells), notes = {} }
+        local p = { name = wow(phase.name, spells, items), notes = {} }
         for _, note in ipairs(phase.notes) do
-          local n = { text = wow(note.text, spells) }
+          local n = { text = wow(note.text, spells, items) }
           if note.image then
             local plan = raid.images[note.image].plan
             n.image = {
@@ -302,6 +308,7 @@ function Build.writeWeb(ns, raids, opts)
   end)
   writeFile(outDir .. "/style.css", css)
   writeFile(outDir .. "/index.html", html.indexPage(ns, raids, opts.version))
+  writeFile(outDir .. "/" .. html.INSTALL_PAGE, html.installPage(ns, raids, opts.version))
   for _, raid in ipairs(raids) do
     mkdirp(outDir .. "/" .. raid.id)
     -- The site serves the original PNGs; html.lua sizes them with the same plan as the addon.

@@ -20,6 +20,7 @@
         pkgs.zip
         pkgs.diffutils      # golden-file diffs in spec/build_spec.lua
         pkgs.imagemagick    # PNG -> TGA conversion of boss icons and diagrams for the addon
+        pkgs.rsync          # make deploy (temporary, until official infra): upload dist/web over ssh
       ];
 
       version = self.shortRev or self.dirtyShortRev or "dev";

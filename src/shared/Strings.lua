@@ -12,6 +12,8 @@ local Strings = {
   noNotesForRole = "Nothing specific for this role on this boss. Check the All tab.",
   raidTag = "Raid", -- label on notes for everyone
   positioningTag = "Positioning", -- label on notes with a diagram
+  installAddon = "Install as addon", -- web only: title bar link to the install page
+  sourceCode = "Access the source code on GitHub", -- web only: footer link to the repository
 }
 
 ns.Strings = Strings

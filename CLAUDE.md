@@ -58,8 +58,10 @@ nowhere else.
 - Role tabs: **All · Tank · Healer · Melee · Ranged**. Healers are their own group.
 - Note classes: **Raid** (no roles; every tab), **role** notes (All + their roles), **Positioning** (has an image;
   All + its roles, so untagged = All only). No bullets: every note shows a label.
+- Website hosting, **temporary**: a test Ubuntu server with nginx, for validation until the site moves to official
+  infra. `make deploy HOST=...` rsyncs `dist/web/` to it.
 
 ## Open questions (resolve with the user, then update this file)
 
-- Where the website is hosted (GitHub Pages, guild site, etc.).
+- Official hosting for the website (replaces the temporary `make deploy` test server).
 - Who writes content, and whether the guild's officers need a simpler authoring path than editing Lua files.

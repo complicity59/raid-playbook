@@ -95,6 +95,9 @@ Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`).
   `OnDragStop`. It's resizable from a grip in the bottom-right corner (`StartSizing`, `SetResizeBounds` from
   `Theme.size.windowMin*`/`windowMax*`); `OnSizeChanged` re-lays out the content at the new width, and the size is
   saved when the grip is released. `/rpb reset` restores the default position and size.
+- **Whole pixels or blurry text.** A frame at a fractional offset draws every FontString between screen pixels,
+  and the text looks fuzzy next to other addons. `GetPoint()` after a drag returns fractions, so the position is
+  rounded by `State.windowPoint` when saved and when restored, and the window is snapped to it after each drag.
 - Fonts: built-in font objects (`GameFontNormal`, `GameFontHighlight`, `GameFontNormalLarge`) for a native look
   and UI-scale support. Colors come only from `ns.Theme` (`Theme.rgb`, `Theme.colorize`).
 - Text escapes: `|cffRRGGBB...|r` color, `|T path:size|t` texture, `|n` newline, `||` a literal pipe. Content
@@ -104,6 +107,9 @@ Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`).
   and `OnHyperlinkClick`. On click, `IsModifiedClick("CHATLINK")` inserts `C_Spell.GetSpellLink(id)` with
   `ChatEdit_InsertLink`; the game's own link, not our display text, so chat accepts it. A plain click goes
   to `SetItemRef`, which pins the tooltip. The chat-insert API names are unverified on Forever; check them in game.
+- Item links: `[Item]` renders as `|Hitem:<ID>|h`. `State.linkTarget` tells the two apart; hover uses
+  `GameTooltip:SetItemByID`, shift-click inserts the link from `C_Item.GetItemInfo(id)` (nil until the client has
+  cached the item, so the first shift-click may do nothing). Unverified on Forever; check in game.
 - Images: the addon can't load PNG, so the build ships TGA (32-bit, uncompressed, bottom-up rows, power-of-two
   sides) under `images/<raid>/`. `Data.lua` has the texture path without extension, plus the display size and
   the `right`/`bottom` texture coords of the picture inside its padded canvas. **New image files need a full

@@ -29,6 +29,7 @@ local WOW_API = {
   "IsModifiedClick",
   "ChatEdit_InsertLink",
   "C_Spell",
+  "C_Item",
   "geterrorhandler",
 }
 

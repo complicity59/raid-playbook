@@ -151,6 +151,14 @@ describe("build", function()
     end
   end)
 
+  it("links every page to the install page, which downloads the zip of this exact version", function()
+    assert(build(out, { version = "v1.2.3" }))
+    assert.truthy(read(out .. "/web/index.html"):find('href="install.html"', 1, true))
+    assert.truthy(read(out .. "/web/molten-test/flame-lord.html"):find('href="../install.html"', 1, true))
+    -- Same name `make package` gives the zip and `make deploy` uploads to the downloads folder.
+    assert.truthy(read(out .. "/web/install.html"):find('href="downloads/RaidPlaybook-v1.2.3.zip"', 1, true))
+  end)
+
   it("reports every content problem with its file and writes nothing", function()
     local ok, errors = build(out, { content = "spec/fixtures/bad-content" })
     assert.is_false(ok)
@@ -159,7 +167,7 @@ describe("build", function()
     local pics = "spec/fixtures/bad-content/broken-raid/pictures.lua: "
     assert.same({
       raidFile .. "bosses[2]: no file missing.lua",
-      raidFile .. "orphan.lua: not listed in raid.lua bosses",
+      raidFile .. "orphan.lua: not listed in raid.lua bosses or wings",
       bossFile .. "summary: unknown marker {skul}",
       bossFile .. "phases[1].notes[1].role: unknown field",
       bossFile .. 'phases[1].notes[2].roles[1]: unknown role "healers" (use tank, healer, melee or ranged)',
@@ -204,9 +212,9 @@ describe("build", function()
               cssVisible[#cssVisible + 1] = text
             end
           end
-          local luaVisible, spells = {}, boss.spells or {}
+          local luaVisible, spells, items = {}, boss.spells or {}, boss.items or {}
           for i, note in ipairs(ns.Filter.notesFor(boss, role.id)) do
-            luaVisible[i] = ns.Markup.render(note.text, "html", spells)
+            luaVisible[i] = ns.Markup.render(note.text, "html", spells, items)
           end
           assert.same(luaVisible, cssVisible, raid.id .. "/" .. boss.id .. " as " .. role.id)
         end

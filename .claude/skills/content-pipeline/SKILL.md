@@ -81,6 +81,18 @@ return {
 }
 ```
 
+A raid with wings lists `wings` **instead of** `bosses`. Each wing becomes a heading in the sidebar of both UIs:
+
+```lua
+  wings = {                        -- display order, wing by wing
+    { name = "Undead wing", bosses = { "gharalis-the-abyssal", "kathris-the-haunted" } },
+    { name = "Snowy wing", bosses = { "anara-chillwind", "elder-minderel" } },
+  },
+```
+
+`Schema.bossEntries` flattens either form into one ordered list; the build sets `boss.wing` from it, so the rest
+of the pipeline (and the addon's `raid.bosses`) only sees a flat boss list.
+
 ### `content/<raid-id>/<boss-id>.lua`
 
 ```lua
@@ -92,6 +104,9 @@ return {
   spells = {                       -- optional; referenced in any text as [Spell Name]
     ["Rime Slam"] = 1302623,       -- in-game spell ID (wowhead.com/forever/spell=<ID> confirms it)
     ["Snowdrift"] = false,         -- false while the ID is unknown: shown as plain spell-colored text
+  },
+  items = {                        -- optional; consumables etc., referenced the same way as [Item Name]
+    ["Strong Anti-Venom"] = 6453,  -- in-game item ID (wowhead.com/forever/item=<ID> confirms it)
   },
   phases = {
     {
@@ -111,12 +126,16 @@ Validation (`Schema.lua`; the build reports every error at once as `file: path: 
 
 - `id`s are lowercase kebab-case and match the file or directory name.
 - Every boss listed in `raid.lua` has a file, and every boss file is listed (no orphans).
+- A raid has `bosses` or `wings`, not both. Each wing has a non-empty `name` and a non-empty `bosses` list, and
+  a boss appears only once across all wings.
 - `phases` and `notes` are non-empty arrays.
 - `roles`, when present, is a non-empty list of `tank` / `healer` / `melee` / `ranged`, with no duplicates.
 - Every text field is non-empty and uses only known markup.
 - `spells` (optional) maps a spell name to its in-game spell ID, or `false` while the ID is unknown. Every
   `[Name]` must be defined, and every definition must be used. Only real spells go here; creatures, totems and
   ground effects stay **bold**. Note uncertain IDs in a comment next to the entry.
+- `items` (optional) works the same way for items (potions, consumables), with in-game item IDs. A name can be in
+  `spells` or `items`, not both. Player abilities (Tremor Totem, Crippling Poison) stay plain text.
 - `icon` (boss) and `image` (note) are bare PNG file names in `content/<raid-id>/images/`. A note with an `image`
   needs `alt` (what the diagram shows); its `text` is the caption. The build checks each file: it must be a real
   PNG, at most 1024x1024 and 400 KB; icons must be at least 32x32. Flat-color diagrams stay small.
@@ -158,12 +177,13 @@ Keep it tiny. Every token needs a WoW, an HTML and a plain rendering in `Markup.
 | `**bold**` | `\|cffffd100bold\|r` (Theme accent) | `<strong>bold</strong>` | `bold` |
 | `{skull}` `{cross}` `{square}` `{moon}` `{triangle}` `{diamond}` `{circle}` `{star}` | `\|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_N:0\|t` | `<span class="marker marker-skull" role="img" aria-label="Skull"></span>` (CSS glyph) | `Skull` |
 | `[Spell Name]` | game spell link `\|cff71d5ff\|Hspell:<ID>:0\|hName\|h\|r`, or colored text if the ID is `false` | `<a class="spell" href="https://www.wowhead.com/forever/spell=<ID>">`, or `<span class="spell">` | `Spell Name` |
+| `[Item Name]` | game item link `\|cff71d5ff\|Hitem:<ID>\|hName\|h\|r`, or colored text if the ID is `false` | `<a class="spell item" href="https://www.wowhead.com/forever/item=<ID>">`, or `<span class="spell item">` | `Item Name` |
 | a literal `\|` | `\|\|` | `\|` | `\|` |
 | `< > & "` | unchanged | escaped | unchanged |
 
-A single `*` is literal. An unknown `{name}` or `[Spell]`, an unclosed `{`, `[` or `**` is a validation error.
+A single `*` is literal. An unknown `{name}` or `[Name]`, an unclosed `{`, `[` or `**` is a validation error.
 
-Spells carry no text of our own. The addon uses the game's tooltip, and the website links to Wowhead. Anything a
+Spells and items carry no text of our own. The addon uses the game's tooltip, and the website links to Wowhead. Anything a
 player needs to know about a spell goes in the note text.
 
 ## Build outputs

@@ -88,6 +88,7 @@ local GLOBALS = {
   "IsModifiedClick",
   "ChatEdit_InsertLink",
   "C_Spell",
+  "C_Item",
   "geterrorhandler",
   "RaidPlaybookDB",
   "SLASH_RAIDPLAYBOOK1",
@@ -137,6 +138,14 @@ function M.install()
   _G.C_Spell = {
     GetSpellLink = function(id)
       return "|cff71d5ff|Hspell:" .. id .. ":0|h[Spell " .. id .. "]|h|r"
+    end,
+  }
+  M.cachedItems = { [6453] = true } -- items GetItemInfo knows; others return nil like an uncached item
+  _G.C_Item = {
+    GetItemInfo = function(id)
+      if M.cachedItems[id] then
+        return "Item " .. id, "|cffffffff|Hitem:" .. id .. "::::::::|h[Item " .. id .. "]|h|r"
+      end
     end,
   }
   _G.RaidPlaybookDB = nil

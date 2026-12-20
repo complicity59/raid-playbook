@@ -94,20 +94,29 @@ describe("addon smoke test", function()
     assert.is_table(child)
     local shown, tooltip = {}, _G.GameTooltip
     tooltip.SetSpellByID = function(_, id)
-      shown[#shown + 1] = id
+      shown[#shown + 1] = "spell " .. id
+    end
+    tooltip.SetItemByID = function(_, id)
+      shown[#shown + 1] = "item " .. id
     end
 
     child.scripts.OnHyperlinkEnter(child, "spell:12345:0")
-    child.scripts.OnHyperlinkEnter(child, "item:999") -- not ours: ignored
+    child.scripts.OnHyperlinkEnter(child, "item:6453")
+    child.scripts.OnHyperlinkEnter(child, "achievement:999") -- not ours: ignored
     child.scripts.OnHyperlinkLeave(child)
-    assert.same({ 12345 }, shown)
+    assert.same({ "spell 12345", "item 6453" }, shown)
 
     child.scripts.OnHyperlinkClick(child, "spell:12345:0", "Molten Blast", "LeftButton")
     assert.same({ "spell:12345:0" }, wow.itemRefs)
 
     wow.modified = true
     child.scripts.OnHyperlinkClick(child, "spell:12345:0", "Molten Blast", "LeftButton")
-    assert.same({ "|cff71d5ff|Hspell:12345:0|h[Spell 12345]|h|r" }, wow.chat)
+    child.scripts.OnHyperlinkClick(child, "item:6453", "Strong Anti-Venom", "LeftButton")
+    child.scripts.OnHyperlinkClick(child, "item:7777", "Uncached", "LeftButton") -- no link yet: nothing
+    assert.same({
+      "|cff71d5ff|Hspell:12345:0|h[Spell 12345]|h|r",
+      "|cffffffff|Hitem:6453::::::::|h[Item 6453]|h|r",
+    }, wow.chat)
   end)
 
   it("never lets an error escape /rpb: it reports it in chat and the next attempt starts clean", function()
@@ -168,6 +177,19 @@ describe("addon smoke test", function()
     SlashCmdList.RAIDPLAYBOOK("reset")
     assert.is_nil(RaidPlaybookDB.size)
     assert.is_nil(RaidPlaybookDB.point)
+  end)
+
+  it("saves a dragged window's position on whole pixels", function()
+    SlashCmdList.RAIDPLAYBOOK("")
+    local window
+    for _, f in ipairs(wow.frames) do
+      window = window or (f.scripts.OnDragStop and f)
+    end
+    window.GetPoint = function()
+      return "TOPLEFT", nil, "BOTTOMLEFT", 412.5, 700.25
+    end
+    window.scripts.OnDragStop(window)
+    assert.same({ "TOPLEFT", "BOTTOMLEFT", 413, 700 }, RaidPlaybookDB.point)
   end)
 
   it("reports unknown raids in chat", function()

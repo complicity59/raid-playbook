@@ -17,6 +17,17 @@ local ROLE_SCRIPT = [[
 })();
 </script>]]
 
+-- The install page and where the addon zip for this exact version is downloaded from. `make package` names the
+-- zip; `make deploy` uploads it to the server's downloads folder (served at /downloads/ by nginx).
+M.INSTALL_PAGE = "install.html"
+M.SOURCE_URL = "https://github.com/complicity59/raid-playbook"
+function M.addonZip(version)
+  return "RaidPlaybook-" .. version .. ".zip"
+end
+function M.addonDownloadHref(version)
+  return "downloads/" .. M.addonZip(version)
+end
+
 local function bossHref(raid, boss)
   return raid.id .. "/" .. boss.id .. ".html"
 end
@@ -44,6 +55,8 @@ local function page(ns, opts)
   if opts.crumb then
     add('<span class="crumb">' .. opts.crumb .. "</span>")
   end
+  -- Web only (the addon is already installed): how to get the addon.
+  add('<a class="install" href="' .. opts.root .. M.INSTALL_PAGE .. '">' .. Strings.installAddon .. "</a>")
   add("</header>")
   add('<nav class="sidebar">')
   for _, line in ipairs(opts.sidebar) do
@@ -56,6 +69,8 @@ local function page(ns, opts)
   end
   add("</main>")
   add("</div>")
+  -- Web only, below the window: where the source lives.
+  add('<footer class="source"><a href="' .. M.SOURCE_URL .. '">' .. Strings.sourceCode .. "</a></footer>")
   if opts.script then
     add(ROLE_SCRIPT)
   end
@@ -87,6 +102,55 @@ function M.indexPage(ns, raids, version)
     main = {
       "<h1>" .. Markup.escapeHtml(title) .. "</h1>",
       '<p class="summary">' .. Markup.escapeHtml(body) .. "</p>",
+    },
+  })
+end
+
+-- How to install the addon, with a download link for the zip of this exact version.
+function M.installPage(ns, raids, version)
+  local Markup, Strings = ns.Markup, ns.Strings
+  local esc = Markup.escapeHtml
+  local sidebar = { '<ol class="list">' }
+  for _, raid in ipairs(raids) do
+    sidebar[#sidebar + 1] = '<li><a href="'
+      .. bossHref(raid, raid.bosses[1])
+      .. '">'
+      .. Markup.render(raid.name, "html")
+      .. "</a></li>"
+  end
+  sidebar[#sidebar + 1] = "</ol>"
+  local zip = M.addonZip(version)
+  return page(ns, {
+    title = Strings.installAddon .. " · " .. Strings.appName,
+    root = "",
+    version = version,
+    crumb = esc(Strings.installAddon),
+    sidebar = sidebar,
+    main = {
+      "<h1>" .. esc(Strings.installAddon) .. "</h1>",
+      '<p class="summary">Raid Playbook will be on <strong>CurseForge</strong> shortly: it\'s waiting for moderator '
+        .. "approval. Until then, download the zip below and install it by hand.</p>",
+      '<p><a class="download" href="'
+        .. M.addonDownloadHref(version)
+        .. '" download>Download '
+        .. esc(zip)
+        .. "</a></p>",
+      "<h2>Install</h2>",
+      '<ol class="steps">',
+      "<li>Download the zip above.</li>",
+      "<li>Open your WoW Forever AddOns folder:<br>"
+        .. "Windows: <code>C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Interface\\AddOns</code><br>"
+        .. "Mac: <code>/Applications/World of Warcraft/_forever_/Interface/AddOns</code></li>",
+      "<li>Extract the zip there. You should end up with <code>AddOns/RaidPlaybook/RaidPlaybook.toc</code>, "
+        .. "not <code>AddOns/RaidPlaybook/RaidPlaybook/…</code></li>",
+      "<li>Restart WoW (a <code>/reload</code> isn't enough for a new addon).</li>",
+      "<li>On the character screen, click <strong>AddOns</strong> and make sure <strong>Raid Playbook</strong> "
+        .. "is enabled. If it says out of date, tick <strong>Load out of date AddOns</strong>.</li>",
+      "<li>In game, type <code>/rpb</code> or <code>/playbook</code>, or open it from the minimap addon menu.</li>",
+      "</ol>",
+      "<h2>Update</h2>",
+      "<p>Delete the old <code>RaidPlaybook</code> folder from <code>AddOns</code>, extract the new zip in its "
+        .. "place, and restart WoW.</p>",
     },
   })
 end
@@ -136,14 +200,25 @@ end
 
 function M.bossPage(ns, raid, boss, version)
   local Markup, Strings, Roles, Filter = ns.Markup, ns.Strings, ns.Roles, ns.Filter
-  local spells = boss.spells or {}
+  local spells, items = boss.spells or {}, boss.items or {}
 
   local icons = hasIcons(raid)
+  local listOpen = icons and '<ol class="list with-icons">' or '<ol class="list">'
   local sidebar = {
     '<a class="back" href="../index.html">' .. Markup.escapeHtml(Strings.allRaids) .. "</a>",
-    icons and '<ol class="list with-icons">' or '<ol class="list">',
   }
-  for _, b in ipairs(raid.bosses) do
+  local wing -- a raid with wings gets a heading and its own list per wing
+  for i, b in ipairs(raid.bosses) do
+    if i == 1 or b.wing ~= wing then
+      if i > 1 then
+        sidebar[#sidebar + 1] = "</ol>"
+      end
+      wing = b.wing
+      if wing then
+        sidebar[#sidebar + 1] = '<h2 class="wing">' .. Markup.render(wing, "html") .. "</h2>"
+      end
+      sidebar[#sidebar + 1] = listOpen
+    end
     local current = (b.id == boss.id) and ' aria-current="page"' or ""
     sidebar[#sidebar + 1] = '<li><a href="'
       .. b.id
@@ -159,7 +234,7 @@ function M.bossPage(ns, raid, boss, version)
 
   local main = {
     "<h1>" .. Markup.render(boss.name, "html") .. "</h1>",
-    '<p class="summary">' .. Markup.render(boss.summary, "html", spells) .. "</p>",
+    '<p class="summary">' .. Markup.render(boss.summary, "html", spells, items) .. "</p>",
     '<fieldset class="roles">',
     '<legend class="visually-hidden">Show notes for</legend>',
   }
@@ -195,7 +270,7 @@ function M.bossPage(ns, raid, boss, version)
 
   for _, phase in ipairs(boss.phases) do
     main[#main + 1] = '<section class="phase"' .. dataRoles(Filter.rolesSeeing(phase.notes)) .. ">"
-    main[#main + 1] = "<h2>" .. Markup.render(phase.name, "html", spells) .. "</h2>"
+    main[#main + 1] = "<h2>" .. Markup.render(phase.name, "html", spells, items) .. "</h2>"
     main[#main + 1] = '<ul class="notes">'
     for _, note in ipairs(phase.notes) do
       local label, colorKey = Filter.tagFor(note)
@@ -206,7 +281,7 @@ function M.bossPage(ns, raid, boss, version)
         .. '><span class="tag">'
         .. Markup.escapeHtml(label)
         .. '</span><span class="text">'
-        .. Markup.render(note.text, "html", spells)
+        .. Markup.render(note.text, "html", spells, items)
         .. "</span>"
         .. diagramImg(ns, raid, note)
         .. "</li>"
