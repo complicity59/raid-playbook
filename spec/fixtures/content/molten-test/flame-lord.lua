@@ -10,6 +10,7 @@ return {
   items = {
     ["Fire Protection Potion"] = 6049,
   },
+  consumes = { "Fire Protection Potion" },
   phases = {
     {
       name = "Phase 1",

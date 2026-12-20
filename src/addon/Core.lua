@@ -5,7 +5,15 @@ local Strings, State = ns.Strings, ns.State
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
-events:SetScript("OnEvent", function(self, _, name)
+events:RegisterEvent("PLAYER_LOGIN")
+events:SetScript("OnEvent", function(self, event, name)
+  if event == "PLAYER_LOGIN" then
+    -- The minimap has its final size and position now; place the button again.
+    if ns.db then
+      ns.MinimapButton.Init()
+    end
+    return
+  end
   if name ~= addonName then
     return
   end
@@ -13,6 +21,7 @@ events:SetScript("OnEvent", function(self, _, name)
   RaidPlaybookDB = RaidPlaybookDB or {}
   ns.db = RaidPlaybookDB
   ns.state = State.resolve(ns.Data, ns.db)
+  ns.MinimapButton.Init()
 end)
 
 local function say(text)
@@ -23,6 +32,7 @@ local function help()
   say("/rpb - toggle the window")
   say("/rpb <raid-id> [boss-id] - open a raid or boss, e.g. /rpb onyxias-lair")
   say("/rpb reset - move the window back to the center at its default size")
+  say("/rpb minimap - hide or show the minimap button")
 end
 
 SLASH_RAIDPLAYBOOK1 = "/rpb"
@@ -33,6 +43,8 @@ local function runCommand(msg)
     ns.UI.Toggle()
   elseif command.cmd == "reset" then
     ns.UI.ResetPosition()
+  elseif command.cmd == "minimap" then
+    say(ns.MinimapButton.Toggle() and "minimap button shown" or "minimap button hidden (/rpb minimap brings it back)")
   elseif command.cmd == "open" then
     if not State.selectRaid(ns.Data, ns.state, command.raid) then
       say('no raid "' .. command.raid .. '"')

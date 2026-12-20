@@ -140,6 +140,28 @@ end
 -- "/rpb help"            -> { cmd = "help" }
 -- "/rpb reset"           -> { cmd = "reset" }   (window position and size)
 -- "/rpb <raid> [boss]"   -> { cmd = "open", raid = ..., boss = ... }
+-- Minimap button position as an angle in degrees: 0 = east (right), counterclockwise. Default bottom-left.
+State.MINIMAP_DEFAULT_ANGLE = 225
+
+-- A saved angle if it is a usable number (normalized to 0..360), else the default.
+function State.minimapAngle(saved)
+  if type(saved) ~= "number" or saved ~= saved or saved == math.huge or saved == -math.huge then
+    return State.MINIMAP_DEFAULT_ANGLE
+  end
+  return saved % 360
+end
+
+-- Offset from the minimap center for an angle and radius, on whole pixels (fractions blur the icon).
+function State.minimapOffset(angle, radius)
+  local a = math.rad(angle)
+  return math.floor(math.cos(a) * radius + 0.5), math.floor(math.sin(a) * radius + 0.5)
+end
+
+-- The angle (0..360) of a cursor at (px, py) around a center at (cx, cy), all in the same coordinates.
+function State.angleFromCursor(cx, cy, px, py)
+  return math.deg(math.atan2(py - cy, px - cx)) % 360
+end
+
 function State.parseCommand(msg)
   local words = {}
   for word in (msg or ""):lower():gmatch("%S+") do
@@ -148,7 +170,7 @@ function State.parseCommand(msg)
   local first = words[1]
   if first == nil then
     return { cmd = "toggle" }
-  elseif first == "help" or first == "reset" then
+  elseif first == "help" or first == "reset" or first == "minimap" then
     return { cmd = first }
   end
   return { cmd = "open", raid = first, boss = words[2] }

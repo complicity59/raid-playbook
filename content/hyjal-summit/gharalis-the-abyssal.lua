@@ -9,6 +9,10 @@ return {
     ["Reeking Miasma"] = 1298627,
     ["Vicious Bite"] = 1263129, -- same source
   },
+  items = { -- Classic item ID; confirm on wowhead.com/forever
+    ["Nature Protection Potion"] = 6052,
+  },
+  consumes = { "Nature Protection Potion" },
   phases = {
     {
       name = "Summoning",

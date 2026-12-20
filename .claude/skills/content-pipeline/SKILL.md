@@ -131,6 +131,9 @@ Validation (`Schema.lua`; the build reports every error at once as `file: path: 
 - `phases` and `notes` are non-empty arrays.
 - `roles`, when present, is a non-empty list of `tank` / `healer` / `melee` / `ranged`, with no duplicates.
 - Every text field is non-empty and uses only known markup.
+- `consumes` (optional) lists item names from `items`, in display order, for the "Helpful consumes" box at the
+  top right of the boss (e.g. `consumes = { "Greater Fire Protection Potion" }`). Listing an item there counts
+  as using it, so it needn't also appear in a note.
 - `spells` (optional) maps a spell name to its in-game spell ID, or `false` while the ID is unknown. Every
   `[Name]` must be defined, and every definition must be used. Only real spells go here; creatures, totems and
   ground effects stay **bold**. Note uncertain IDs in a comment next to the entry.

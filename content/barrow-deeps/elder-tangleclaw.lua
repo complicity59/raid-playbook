@@ -13,6 +13,10 @@ return {
     ["Kindling Flame"] = 1298921,
     ["Totemic Resurgence"] = 1302496,
   },
+  items = { -- Classic item ID; confirm on wowhead.com/forever
+    ["Greater Fire Protection Potion"] = 13457,
+  },
+  consumes = { "Greater Fire Protection Potion" },
   phases = {
     {
       name = "Totem Priority",

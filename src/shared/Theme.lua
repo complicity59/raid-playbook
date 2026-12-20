@@ -46,6 +46,7 @@ local Theme = {
   space = { xs = 4, sm = 8, md = 12, lg = 16 },
 
   size = {
+    consumesWidth = 190, -- the "Helpful consumes" box at the top right of a boss
     windowWidth = 800, -- addon window
     windowHeight = 600, -- shows 10 bosses in tall icon rows; longer lists scroll (mouse wheel)
     -- Resize bounds for the addon window's grip. The minimum width fits the sidebar and all five role tabs.

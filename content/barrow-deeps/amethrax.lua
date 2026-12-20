@@ -10,6 +10,10 @@ return {
     ["Jagged Wounds"] = 1303673,
     ["Unstable Amethyst"] = 1306262,
   },
+  items = { -- Classic item ID; confirm on wowhead.com/forever
+    ["Shadow Protection Potion"] = 6048,
+  },
+  consumes = { "Shadow Protection Potion" },
   phases = {
     {
       name = "Loop: Geode Pulse x2, Unstable Amethyst, Crystal Breaker x3",

@@ -7,7 +7,8 @@ local Schema = {}
 
 local RAID_KEYS = { id = true, name = true, order = true, bosses = true, wings = true }
 local WING_KEYS = { name = true, bosses = true }
-local BOSS_KEYS = { id = true, name = true, icon = true, summary = true, spells = true, items = true, phases = true }
+local BOSS_KEYS =
+  { id = true, name = true, icon = true, summary = true, spells = true, items = true, consumes = true, phases = true }
 local PHASE_KEYS = { name = true, notes = true }
 local NOTE_KEYS = { text = true, roles = true, image = true, alt = true }
 
@@ -257,6 +258,20 @@ function Schema.validateBoss(boss, fileId)
   end
   local refs = validateReferences(boss, err)
   checkText(boss.summary, "summary", err, refs)
+  if boss.consumes ~= nil then
+    if not isArray(boss.consumes) or #boss.consumes == 0 then
+      err("consumes", 'must be a non-empty list of item names, like { "Greater Fire Protection Potion" }')
+    else
+      for i, name in ipairs(boss.consumes) do
+        local path = "consumes[" .. i .. "]"
+        if type(name) ~= "string" or refs.item.defined[name] == nil then
+          err(path, "must name an item from this boss's items (" .. tostring(name) .. ")")
+        else
+          refs.item.used[name] = true
+        end
+      end
+    end
+  end
   if not isArray(boss.phases) or #boss.phases == 0 then
     err("phases", "must be a non-empty list")
     return errors

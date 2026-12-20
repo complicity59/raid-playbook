@@ -61,6 +61,7 @@ achievable: every feature has to be built twice, so features are few.
 | Empty role | `.empty[data-empty-for]` | `Strings.noNotesForRole` FontString |
 | Raid marker | `.marker-<name>` with a colored Unicode glyph (`Theme.markers`) | the game's raid target icon texture |
 | Spell or item reference | `a.spell` (items also `.item`) link to the Wowhead Forever page (new tab), or plain `.spell` text without an ID | real game spell or item link: hover = `GameTooltip`, click = pinned tooltip, shift-click = link in chat |
+| Helpful consumes | `aside.consumes` floated top right (`--consumes-width`, sidebar background), muted uppercase `h2`, one item link per line; `.roles` clears it | sidebar-colored box at the top right of the content pane, `Theme.size.consumesWidth` wide; title and summary wrap in the width beside it; muted uppercase title, item links in `GameFontHighlightSmall` |
 | Wing heading | `h2.wing` (muted, small, uppercase) above each wing's own `ol.list`, from `raid.lua` `wings` | sidebar row without a click handler: `GameFontHighlightSmall`, muted, uppercased, mouse disabled, one `GAP` above every wing but the first |
 | Boss icon | if any boss in the raid has an icon: `ol.with-icons`, 48px rows, a 40px icon slot on every row (empty `<span class="icon">` without one), names clamp to two lines | same rule: 48px buttons, 40px texture slot, label wraps to max two lines; other rows stay 22px |
 | Diagram | `<img class="diagram">` after the note text, full column width (`width`/`height` from the plan set only the aspect ratio), `alt` from content | pooled texture under the note text, `SetTexCoord` crops the power-of-two padding; the edge spans text and image |
@@ -76,6 +77,9 @@ repository (`Strings.sourceCode`, `html.lua` `SOURCE_URL`). The addon has no foo
 **Deliberate difference:** home page credit. The web home page ends with "Brought to you by <stay inside>"
 (`Strings.broughtBy`), the guild photo and "Join us on PvP Horde" (`Strings.joinUs`) (`src/web/stay-inside-onyxia.jpg`, copied by the build). The addon's
 start screen has neither: it can't show JPEG, and the photo would cost addon size for no in-game use.
+
+**Deliberate difference:** minimap button. The addon has a round logo button on the minimap edge to open the
+window. The website has no counterpart: it's always open.
 
 **Deliberate difference:** raid markers. The web doesn't ship the game's icon files (that would mean images), so it uses colored
 glyphs (★ ● ◆ ▲ ☾ ■ ✖ ☠). The addon uses the real textures.

@@ -30,6 +30,8 @@ local WOW_API = {
   "ChatEdit_InsertLink",
   "C_Spell",
   "C_Item",
+  "Minimap",
+  "GetCursorPosition",
   "geterrorhandler",
 }
 

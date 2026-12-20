@@ -196,6 +196,23 @@ describe("Schema spells", function()
     assert.same({}, Schema.validateBoss(b, "boss"))
   end)
 
+  it("accepts consumes that name items, and rejects anything else", function()
+    local b = withItems({ ["Strong Anti-Venom"] = 6453 }, "x")
+    b.consumes = { "Strong Anti-Venom" } -- counts as a use of the item
+    assert.same({}, Schema.validateBoss(b, "boss"))
+    b.consumes = { "Mystery Potion", 5 }
+    assert.same({
+      "consumes[1]: must name an item from this boss's items (Mystery Potion)",
+      "consumes[2]: must name an item from this boss's items (5)",
+      'items["Strong Anti-Venom"]: never used; reference it as [Strong Anti-Venom] or remove it',
+    }, Schema.validateBoss(b, "boss"))
+    b.consumes = {}
+    assert.same({
+      'consumes: must be a non-empty list of item names, like { "Greater Fire Protection Potion" }',
+      'items["Strong Anti-Venom"]: never used; reference it as [Strong Anti-Venom] or remove it',
+    }, Schema.validateBoss(b, "boss"))
+  end)
+
   it("rejects bad, unused and duplicate items", function()
     assert.same({
       'items["Bad"]: must be the in-game item ID (a positive whole number), or false while it is unknown',

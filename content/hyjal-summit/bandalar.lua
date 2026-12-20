@@ -10,6 +10,10 @@ return {
     ["Heaven's Wrath"] = 1250387,
     ["Wild Slash"] = 1250494,
   },
+  items = { -- Classic item ID; confirm on wowhead.com/forever
+    ["Nature Protection Potion"] = 6052,
+  },
+  consumes = { "Nature Protection Potion" },
   phases = {
     {
       name = "Whole fight",

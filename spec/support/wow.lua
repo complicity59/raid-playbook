@@ -22,9 +22,12 @@ local function fake(name)
   return setmetatable(obj, {
     __index = function(_, key)
       if BOOLEAN_SETTERS[key] then
-        return function(_, value)
+        return function(self, value)
           if type(value) ~= "boolean" then
             error("bad argument #1 to '" .. key .. "' (Usage: self:" .. key .. "(boolean))", 2)
+          end
+          if key == "SetShown" then
+            self.shown = value
           end
         end
       end
@@ -89,6 +92,8 @@ local GLOBALS = {
   "ChatEdit_InsertLink",
   "C_Spell",
   "C_Item",
+  "Minimap",
+  "GetCursorPosition",
   "geterrorhandler",
   "RaidPlaybookDB",
   "SLASH_RAIDPLAYBOOK1",
@@ -110,6 +115,20 @@ function M.install()
     return f
   end
   _G.UIParent = fake("UIParent")
+  _G.Minimap = fake("Minimap")
+  _G.Minimap.GetCenter = function()
+    return 100, 100
+  end
+  _G.Minimap.GetWidth = function()
+    return 140
+  end
+  _G.Minimap.GetEffectiveScale = function()
+    return 1
+  end
+  M.cursor = { 0, 0 }
+  _G.GetCursorPosition = function()
+    return M.cursor[1], M.cursor[2]
+  end
   _G.UISpecialFrames = {}
   _G.SlashCmdList = {}
   _G.tinsert = table.insert

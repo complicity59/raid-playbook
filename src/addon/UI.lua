@@ -77,6 +77,7 @@ local function acquireTexture()
   end
   tex:ClearAllPoints()
   tex:SetTexCoord(0, 1, 0, 1) -- a previous user may have been a cropped diagram
+  tex:SetDrawLayer("ARTWORK") -- or the consumes box background
   tex:Show()
   return tex
 end
@@ -319,10 +320,30 @@ local function renderContent(boss)
     return
   end
 
-  y = y - placeText(GameFontNormalLarge, C.accent, 0, y, contentW, boss.name)
+  -- "Helpful consumes" box at the top right; the title and summary wrap beside it, like the web's float.
+  local textW, boxBottom = contentW, 0
+  if boss.consumes then
+    local boxW = Theme.size.consumesWidth
+    local boxX, inner = contentW - boxW, GAP
+    local by = -inner
+    by = by
+      - placeText(GameFontHighlightSmall, C.muted, boxX + inner, by, boxW - inner * 2, Strings.consumesTitle:upper())
+    by = by - Theme.space.xs
+    for _, link in ipairs(boss.consumes) do
+      by = by - placeText(GameFontHighlightSmall, C.text, boxX + inner, by, boxW - inner * 2, link)
+    end
+    boxBottom = by - inner
+    local box = acquireTexture()
+    box:SetDrawLayer("BACKGROUND")
+    box:SetPoint("TOPLEFT", boxX, 0)
+    box:SetSize(boxW, -boxBottom)
+    setColor(box, C.sidebar)
+    textW = contentW - boxW - PAD
+  end
+  y = y - placeText(GameFontNormalLarge, C.accent, 0, y, textW, boss.name)
   y = y - GAP
-  y = y - placeText(GameFontHighlight, C.text, 0, y, contentW, boss.summary)
-  y = y - PAD
+  y = y - placeText(GameFontHighlight, C.text, 0, y, textW, boss.summary)
+  y = math.min(y, boxBottom) - PAD
   renderRoleTabs(y)
   y = y - ROW_H - Theme.space.lg
 

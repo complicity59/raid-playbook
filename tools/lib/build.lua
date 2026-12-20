@@ -206,6 +206,12 @@ function Build.addonData(ns, raids, version)
       if boss.wing then
         b.wing = wow(boss.wing)
       end
+      if boss.consumes then
+        b.consumes = {}
+        for i, name in ipairs(boss.consumes) do
+          b.consumes[i] = wow("[" .. name .. "]", spells, items)
+        end
+      end
       for _, phase in ipairs(boss.phases) do
         local p = { name = wow(phase.name, spells, items), notes = {} }
         for _, note in ipairs(phase.notes) do
@@ -294,6 +300,16 @@ function Build.writeAddon(ns, raids, opts)
       end
     end
   end
+  -- The logo for the minimap button and the addon list (TOC IconTexture).
+  mkdirp(outDir .. "/images")
+  assert(
+    Images.writeIconTga(
+      root .. "/assets/raid-playbook-logo.png",
+      outDir .. "/images/logo.tga",
+      ns.Theme.size.iconTexture
+    ),
+    "ImageMagick failed on assets/raid-playbook-logo.png"
+  )
   toc = toc:gsub("@VERSION@", opts.version):gsub("@INTERFACE@", opts.interface)
   writeFile(outDir .. "/" .. ADDON .. ".toc", toc)
 end

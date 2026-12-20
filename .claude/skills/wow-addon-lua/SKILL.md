@@ -43,7 +43,7 @@ Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`).
   `ns.State`, `ns.UI`, plus `ns.db` (SavedVariables) and `ns.state` (current navigation).
 - **Create no globals** beyond the allow-list in `.luacheckrc`: `RaidPlaybookDB`, `SLASH_RAIDPLAYBOOK1/2`,
   `RaidPlaybook_OnAddonCompartmentClick`, and our `SlashCmdList.RAIDPLAYBOOK` entry. Frames named in
-  `CreateFrame` (`RaidPlaybookFrame`, `RaidPlaybookScrollFrame`) become globals too. Only name a frame when
+  `CreateFrame` (`RaidPlaybookFrame`, `RaidPlaybookScrollFrame`, `RaidPlaybookMinimapButton`) become globals too. Only name a frame when
   something needs it, such as `UISpecialFrames` or a template that looks itself up by name.
 - WoW API reads must be listed in `.luacheckrc` `WOW_API`. Add to it deliberately.
 
@@ -52,6 +52,7 @@ Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`).
 | `RaidPlaybook.toc` | Template; the file list is the load order **and** what the build copies. |
 | `State.lua` | Pure navigation logic and slash parsing, with no WoW API. Unit-tested. |
 | `UI.lua` | The window. Reads `ns.Data` / `ns.state`, asks `Filter` what to show, lays it out. |
+| `MinimapButton.lua` | The round logo button on the minimap edge (no LibDBIcon). Click toggles, drag moves it; the angle is saved in `ns.db.minimapAngle`, `/rpb minimap` sets `ns.db.minimapHidden`. Angle math is in `State`. |
 | `Core.lua` | `ADDON_LOADED`, SavedVariables, slash commands, compartment callback. Loaded last. |
 
 ## TOC
@@ -62,7 +63,7 @@ Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`).
 ## Notes: <Stay Inside> raid strategies, boss by boss. /rpb
 ## Version: @VERSION@
 ## SavedVariables: RaidPlaybookDB
-## IconTexture: Interface\Icons\INV_Misc_Book_09
+## IconTexture: Interface\AddOns\RaidPlaybook\images\logo
 ## AddonCompartmentFunc: RaidPlaybook_OnAddonCompartmentClick
 ```
 
@@ -127,7 +128,11 @@ Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`).
 
 ## Slash commands
 
-`/rpb` or `/playbook` toggle; `/rpb <raid-id> [boss-id]` deep-links; `/rpb reset` re-centers; `/rpb help`.
+`/rpb` or `/playbook` toggle; `/rpb <raid-id> [boss-id]` deep-links; `/rpb reset` re-centers; `/rpb minimap` hides or shows the
+minimap button; `/rpb help`.
+
+The logo (`assets/raid-playbook-logo.png`) is converted by the build to `images/logo.tga` (64x64) and used by the
+minimap button and the TOC `IconTexture`. The button masks it to a circle with `SetMask`; unverified on Forever.
 Parsing lives in `State.parseCommand` (tested); `Core.lua` only dispatches. Avoid `/rp`, which roleplay addons
 claim.
 

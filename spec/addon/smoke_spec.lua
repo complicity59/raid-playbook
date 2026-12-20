@@ -56,6 +56,34 @@ describe("addon smoke test", function()
     assert.is_nil(_G.RaidPlaybookDB)
   end)
 
+  it("adds a minimap button that toggles the window, drags around the edge, and hides with /rpb minimap", function()
+    local button = ns.MinimapButton and wow.frames[#wow.frames] -- created on ADDON_LOADED, after the event frame
+    assert.truthy(button and button.scripts.OnClick)
+    assert.is_true(button.shown)
+
+    button.scripts.OnClick(button)
+    local window
+    for _, f in ipairs(wow.frames) do
+      window = window or (f.name == "RaidPlaybookFrame" and f)
+    end
+    assert.is_true(window:IsShown())
+    button.scripts.OnClick(button)
+    assert.is_false(window:IsShown())
+
+    -- Dragging follows the cursor: straight above the minimap center (100, 100) is 90 degrees.
+    button.scripts.OnDragStart(button)
+    wow.cursor = { 100, 160 }
+    button.scripts.OnUpdate(button)
+    button.scripts.OnDragStop(button)
+    assert.equal(90, ns.db.minimapAngle)
+
+    SlashCmdList.RAIDPLAYBOOK("minimap")
+    assert.is_false(button.shown)
+    assert.is_true(ns.db.minimapHidden)
+    SlashCmdList.RAIDPLAYBOOK("minimap")
+    assert.is_true(button.shown)
+  end)
+
   it("registers /rpb and /playbook", function()
     assert.equal("/rpb", SLASH_RAIDPLAYBOOK1)
     assert.equal("/playbook", SLASH_RAIDPLAYBOOK2)
@@ -183,7 +211,7 @@ describe("addon smoke test", function()
     SlashCmdList.RAIDPLAYBOOK("")
     local window
     for _, f in ipairs(wow.frames) do
-      window = window or (f.scripts.OnDragStop and f)
+      window = window or (f.name == "RaidPlaybookFrame" and f)
     end
     window.GetPoint = function()
       return "TOPLEFT", nil, "BOTTOMLEFT", 412.5, 700.25

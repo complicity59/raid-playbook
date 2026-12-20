@@ -13,6 +13,7 @@ return {
     ["Nature Protection Potion"] = 6052,
     ["Strong Anti-Venom"] = 6453,
   },
+  consumes = { "Strong Anti-Venom", "Nature Protection Potion" },
   phases = {
     {
       name = "Whole fight",

@@ -5,6 +5,9 @@ ns.Data = {
     {
       bosses = {
         {
+          consumes = {
+            "|cff71d5ff|Hitem:6049|hFire Protection Potion|h|r",
+          },
           icon = "Interface\\AddOns\\RaidPlaybook\\images\\molten-test\\icon-flame-lord",
           id = "flame-lord",
           name = "Flame Lord",

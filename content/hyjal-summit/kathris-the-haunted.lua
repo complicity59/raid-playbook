@@ -12,6 +12,10 @@ return {
     ["Soul Tether"] = 1270498,
     ["Tortured Mind"] = 1289435, -- ID from Method's Kathris guide (its other Kathris IDs match ours)
   },
+  items = { -- Classic item ID; confirm on wowhead.com/forever
+    ["Greater Shadow Protection Potion"] = 13459,
+  },
+  consumes = { "Greater Shadow Protection Potion" },
   phases = {
     {
       name = "Before the pull",

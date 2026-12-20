@@ -54,7 +54,7 @@ a:focus-visible, .roles input:focus-visible + label { outline: 2px solid var(--a
 /* Home page credit and guild photo. */
 .credits { margin-top: var(--space-lg); }
 .guild-photo { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
-.join { margin: var(--space-sm) 0 0; color: var(--accent); font-weight: 700; }
+.join { margin: var(--space-sm) 0 0; color: #fff; }
 
 /* Install page. */
 .content h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: 15px; color: var(--accent); }
@@ -124,6 +124,19 @@ code { color: var(--accent); overflow-wrap: anywhere; }
 .content { grid-area: main; padding: var(--space-md) var(--space-md) var(--space-lg); }
 h1 { margin: 0 0 var(--space-sm); font-size: 20px; line-height: 1.3; color: var(--accent); }
 .summary { margin: 0 0 var(--space-md); }
+
+/* "Helpful consumes": top right of a boss, beside the title and summary. */
+.consumes {
+  float: right;
+  width: var(--consumes-width);
+  margin: 0 0 var(--space-sm) var(--space-md);
+  padding: var(--space-sm);
+  background: var(--sidebar);
+  font-size: 13px;
+}
+.consumes h2 { margin: 0 0 var(--space-xs); font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.consumes ul { margin: 0; padding: 0; list-style: none; }
+.roles { clear: both; }
 
 .roles { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0 0 var(--space-lg); padding: 0; border: 0; }
 .roles input { position: absolute; opacity: 0; width: 1px; height: 1px; }

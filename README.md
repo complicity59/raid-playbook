@@ -64,7 +64,8 @@ make install WOW_ADDONS="/path/to/World of Warcraft/_forever_/Interface/AddOns"
 
 That's a one-time symlink. After that, `make build` and then `/reload` in game. Adding a file to the TOC requires
 a client restart. In game: `/rpb` toggles the window, `/rpb <raid-id> [boss-id]` jumps to a raid or boss,
-`/rpb reset` re-centers it, and it's also in the minimap addon menu.
+`/rpb reset` re-centers it. It's also on the logo button at the edge of the minimap (drag it to move it,
+`/rpb minimap` hides or shows it) and in the minimap addon menu.
 
 ### Viewing the site
 

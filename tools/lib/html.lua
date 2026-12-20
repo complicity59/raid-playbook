@@ -247,12 +247,26 @@ function M.bossPage(ns, raid, boss, version)
   end
   sidebar[#sidebar + 1] = "</ol>"
 
-  local main = {
+  local main = {}
+  if boss.consumes then
+    -- Floats at the top right, beside the title and summary (the addon draws the same box).
+    main[#main + 1] = '<aside class="consumes">'
+    main[#main + 1] = "<h2>" .. Markup.escapeHtml(Strings.consumesTitle) .. "</h2>"
+    main[#main + 1] = "<ul>"
+    for _, name in ipairs(boss.consumes) do
+      main[#main + 1] = "<li>" .. Markup.render("[" .. name .. "]", "html", spells, items) .. "</li>"
+    end
+    main[#main + 1] = "</ul>"
+    main[#main + 1] = "</aside>"
+  end
+  for _, line in ipairs({
     "<h1>" .. Markup.render(boss.name, "html") .. "</h1>",
     '<p class="summary">' .. Markup.render(boss.summary, "html", spells, items) .. "</p>",
     '<fieldset class="roles">',
     '<legend class="visually-hidden">Show notes for</legend>',
-  }
+  }) do
+    main[#main + 1] = line
+  end
   for i, role in ipairs(Roles.list) do
     main[#main + 1] = '<input type="radio" name="role" id="role-'
       .. role.id
@@ -350,6 +364,7 @@ function M.css(ns)
   out[#out + 1] = "  --edge-width: " .. Theme.size.edgeWidth .. "px;"
   out[#out + 1] = "  --icon-size: " .. Theme.size.iconSize .. "px;"
   out[#out + 1] = "  --boss-row-height: " .. Theme.size.bossRowHeight .. "px;"
+  out[#out + 1] = "  --consumes-width: " .. Theme.size.consumesWidth .. "px;"
   out[#out + 1] = "}"
   out[#out + 1] = ""
   out[#out + 1] = "/* Role filter: mirrors Filter.isVisible via data-roles (the tabs that show a note or phase). */"
