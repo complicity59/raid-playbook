@@ -309,6 +309,8 @@ function Build.writeWeb(ns, raids, opts)
   writeFile(outDir .. "/style.css", css)
   writeFile(outDir .. "/index.html", html.indexPage(ns, raids, opts.version))
   writeFile(outDir .. "/" .. html.INSTALL_PAGE, html.installPage(ns, raids, opts.version))
+  local photo = html.GUILD_PHOTO.file
+  writeFile(outDir .. "/" .. photo, assert(readFile(opts.root .. "/src/web/" .. photo)))
   for _, raid in ipairs(raids) do
     mkdirp(outDir .. "/" .. raid.id)
     -- The site serves the original PNGs; html.lua sizes them with the same plan as the addon.

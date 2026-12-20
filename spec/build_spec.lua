@@ -65,6 +65,7 @@ describe("build", function()
     for _, file in ipairs(copiedSources(out)) do
       os.remove(out .. "/RaidPlaybook/" .. file)
     end
+    os.remove(out .. "/web/stay-inside-onyxia.jpg") -- copied unchanged; checked below
     -- Addon TGAs are binary ImageMagick output; "converts images for the addon" checks them instead.
     os.execute("rm -rf '" .. out .. "/RaidPlaybook/images'")
     if os.getenv("UPDATE_GOLDEN") then
@@ -72,6 +73,12 @@ describe("build", function()
     end
     local diff = sh("diff -ru '" .. EXPECTED .. "' '" .. out .. "'")
     assert(diff == "", "output differs from " .. EXPECTED .. " (run `make golden` if intended):\n" .. diff)
+  end)
+
+  it("copies the home page guild photo unchanged", function()
+    assert(build(out))
+    assert.equal(read("src/web/stay-inside-onyxia.jpg"), read(out .. "/web/stay-inside-onyxia.jpg"))
+    assert.truthy(read(out .. "/web/index.html"):find('src="stay-inside-onyxia.jpg"', 1, true))
   end)
 
   it("copies addon sources unchanged", function()

@@ -73,6 +73,10 @@ see it, it's installed.
 **Deliberate difference:** source link. Every web page has a muted footer below the window linking the GitHub
 repository (`Strings.sourceCode`, `html.lua` `SOURCE_URL`). The addon has no footer.
 
+**Deliberate difference:** home page credit. The web home page ends with "Brought to you by <stay inside>"
+(`Strings.broughtBy`), the guild photo and "Join us on PvP Horde" (`Strings.joinUs`) (`src/web/stay-inside-onyxia.jpg`, copied by the build). The addon's
+start screen has neither: it can't show JPEG, and the photo would cost addon size for no in-game use.
+
 **Deliberate difference:** raid markers. The web doesn't ship the game's icon files (that would mean images), so it uses colored
 glyphs (★ ● ◆ ▲ ☾ ■ ✖ ☠). The addon uses the real textures.
 

@@ -14,6 +14,9 @@ local Strings = {
   positioningTag = "Positioning", -- label on notes with a diagram
   installAddon = "Install as addon", -- web only: title bar link to the install page
   sourceCode = "Access the source code on GitHub", -- web only: footer link to the repository
+  broughtBy = "Brought to you by <stay inside>", -- web only: home page credit above the guild photo
+  guildPhotoAlt = "<stay inside> raiders gathered around Onyxia's body after the kill",
+  joinUs = "Join us on PvP Horde", -- web only: below the guild photo
 }
 
 ns.Strings = Strings

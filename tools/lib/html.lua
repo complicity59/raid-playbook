@@ -21,6 +21,8 @@ local ROLE_SCRIPT = [[
 -- zip; `make deploy` uploads it to the server's downloads folder (served at /downloads/ by nginx).
 M.INSTALL_PAGE = "install.html"
 M.SOURCE_URL = "https://github.com/complicity59/raid-playbook"
+-- Home page guild photo: copied from src/web/ by the build (web only).
+M.GUILD_PHOTO = { file = "stay-inside-onyxia.jpg", width = 1024, height = 563 }
 function M.addonZip(version)
   return "RaidPlaybook-" .. version .. ".zip"
 end
@@ -102,6 +104,19 @@ function M.indexPage(ns, raids, version)
     main = {
       "<h1>" .. Markup.escapeHtml(title) .. "</h1>",
       '<p class="summary">' .. Markup.escapeHtml(body) .. "</p>",
+      '<section class="credits">',
+      "<h2>" .. Markup.escapeHtml(Strings.broughtBy) .. "</h2>",
+      '<img class="guild-photo" src="'
+        .. M.GUILD_PHOTO.file
+        .. '" alt="'
+        .. Markup.escapeHtml(Strings.guildPhotoAlt)
+        .. '" width="'
+        .. M.GUILD_PHOTO.width
+        .. '" height="'
+        .. M.GUILD_PHOTO.height
+        .. '" loading="lazy">',
+      '<p class="join">' .. Markup.escapeHtml(Strings.joinUs) .. "</p>",
+      "</section>",
     },
   })
 end
