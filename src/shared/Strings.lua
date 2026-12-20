@@ -13,6 +13,8 @@ local Strings = {
   minimapHint = "Click to open. Drag to move.", -- addon only: minimap button tooltip
   -- Web only: the page description and link preview text when the site is shared.
   siteDescription = "<stay inside>'s raid playbook. Available on the web and as a WoW Forever addon.",
+  addonScreenshotAlt = "The Raid Playbook addon window in game, showing Bandalar's strategy with a positioning "
+    .. "diagram and a spell tooltip", -- web only: install page
   consumesTitle = "Helpful consumes", -- box at the top right of a boss with `consumes`
   raidTag = "Raid", -- label on notes for everyone
   positioningTag = "Positioning", -- label on notes with a diagram

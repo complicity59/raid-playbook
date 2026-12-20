@@ -66,6 +66,7 @@ describe("build", function()
       os.remove(out .. "/RaidPlaybook/" .. file)
     end
     os.remove(out .. "/web/og-image.jpg") -- copied unchanged; checked below
+    os.remove(out .. "/web/addon-screenshot.jpg")
     -- Addon TGAs are binary ImageMagick output; "converts images for the addon" checks them instead.
     os.execute("rm -rf '" .. out .. "/RaidPlaybook/images'")
     if os.getenv("UPDATE_GOLDEN") then
@@ -73,6 +74,12 @@ describe("build", function()
     end
     local diff = sh("diff -ru '" .. EXPECTED .. "' '" .. out .. "'")
     assert(diff == "", "output differs from " .. EXPECTED .. " (run `make golden` if intended):\n" .. diff)
+  end)
+
+  it("shows the addon screenshot on the install page", function()
+    assert(build(out))
+    assert.equal(read("src/web/addon-screenshot.jpg"), read(out .. "/web/addon-screenshot.jpg"))
+    assert.truthy(read(out .. "/web/install.html"):find('src="addon-screenshot.jpg"', 1, true))
   end)
 
   it("shows the preview card on the home page", function()

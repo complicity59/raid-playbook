@@ -352,8 +352,10 @@ function Build.writeWeb(ns, raids, opts)
   writeFile(outDir .. "/style.css", css)
   writeFile(outDir .. "/index.html", html.indexPage(ns, raids, opts.version))
   writeFile(outDir .. "/" .. html.INSTALL_PAGE, html.installPage(ns, raids, opts.version))
-  local preview = html.PREVIEW_IMAGE.file -- the link preview card, also shown on the home page
-  writeFile(outDir .. "/" .. preview, assert(readFile(opts.root .. "/src/web/" .. preview)))
+  -- The link preview card (also on the home page) and the install page screenshot, copied unchanged.
+  for _, file in ipairs({ html.PREVIEW_IMAGE.file, html.ADDON_SCREENSHOT.file }) do
+    writeFile(outDir .. "/" .. file, assert(readFile(opts.root .. "/src/web/" .. file)))
+  end
   for _, raid in ipairs(raids) do
     mkdirp(outDir .. "/" .. raid.id)
     -- The site serves the original PNGs; html.lua sizes them with the same plan as the addon.

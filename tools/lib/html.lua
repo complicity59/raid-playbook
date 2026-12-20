@@ -25,6 +25,8 @@ M.SOURCE_URL = "https://github.com/complicity59/raid-playbook"
 -- build. Crawlers need an absolute image URL, so it points at the live site.
 M.SITE_URL = "https://raidplaybook.com/"
 M.PREVIEW_IMAGE = { file = "og-image.jpg", width = 1200, height = 630 }
+-- Install page screenshot of the addon in game: copied from src/web/ by the build (web only).
+M.ADDON_SCREENSHOT = { file = "addon-screenshot.jpg", width = 1024, height = 586 }
 -- The home page shows the same card under "Brought to you by <stay inside>" (web only).
 M.GUILD_PHOTO = M.PREVIEW_IMAGE
 function M.addonZip(version)
@@ -166,6 +168,15 @@ function M.installPage(ns, raids, version)
         .. '" download>Download '
         .. esc(zip)
         .. "</a></p>",
+      '<img class="screenshot" src="'
+        .. M.ADDON_SCREENSHOT.file
+        .. '" alt="'
+        .. esc(Strings.addonScreenshotAlt)
+        .. '" width="'
+        .. M.ADDON_SCREENSHOT.width
+        .. '" height="'
+        .. M.ADDON_SCREENSHOT.height
+        .. '" loading="lazy">',
       "<h2>Install</h2>",
       '<ol class="steps">',
       "<li>Download the zip above.</li>",
