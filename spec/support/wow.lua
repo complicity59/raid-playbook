@@ -109,8 +109,9 @@ function M.install()
   M.frames = {}
   M.textureLayers = {}
   M.printed = {}
-  _G.CreateFrame = function(_, name)
+  _G.CreateFrame = function(_, name, parent)
     local f = fake(name)
+    f.parent = parent
     M.frames[#M.frames + 1] = f
     return f
   end

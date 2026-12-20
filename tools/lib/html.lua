@@ -21,8 +21,12 @@ local ROLE_SCRIPT = [[
 -- zip; `make deploy` uploads it to the server's downloads folder (served at /downloads/ by nginx).
 M.INSTALL_PAGE = "install.html"
 M.SOURCE_URL = "https://github.com/complicity59/raid-playbook"
--- Home page guild photo: copied from src/web/ by the build (web only).
-M.GUILD_PHOTO = { file = "stay-inside-onyxia.jpg", width = 1024, height = 563 }
+-- Link previews (Open Graph / Twitter cards) when the site is shared: the image is copied from src/web/ by the
+-- build. Crawlers need an absolute image URL, so it points at the live site.
+M.SITE_URL = "https://raidplaybook.com/"
+M.PREVIEW_IMAGE = { file = "og-image.jpg", width = 1200, height = 630 }
+-- The home page shows the same card under "Brought to you by <stay inside>" (web only).
+M.GUILD_PHOTO = M.PREVIEW_IMAGE
 function M.addonZip(version)
   return "RaidPlaybook-" .. version .. ".zip"
 end
@@ -46,6 +50,18 @@ local function page(ns, opts)
   add('<meta charset="utf-8">')
   add('<meta name="viewport" content="width=device-width, initial-scale=1">')
   add("<title>" .. Markup.escapeHtml(opts.title) .. "</title>")
+  local title, description = Markup.escapeHtml(opts.title), Markup.escapeHtml(Strings.siteDescription)
+  local image = M.SITE_URL .. M.PREVIEW_IMAGE.file
+  add('<meta name="description" content="' .. description .. '">')
+  add('<meta property="og:type" content="website">')
+  add('<meta property="og:site_name" content="' .. Strings.appName .. '">')
+  add('<meta property="og:title" content="' .. title .. '">')
+  add('<meta property="og:description" content="' .. description .. '">')
+  add('<meta property="og:image" content="' .. image .. '">')
+  add('<meta property="og:image:width" content="' .. M.PREVIEW_IMAGE.width .. '">')
+  add('<meta property="og:image:height" content="' .. M.PREVIEW_IMAGE.height .. '">')
+  add('<meta name="twitter:card" content="summary_large_image">')
+  add('<meta name="twitter:image" content="' .. image .. '">')
   add('<link rel="stylesheet" href="' .. opts.root .. 'style.css">')
   add("</head>")
   add("<body>")

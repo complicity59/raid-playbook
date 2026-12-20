@@ -2,18 +2,20 @@ return {
   id = "onyxia",
   name = "Onyxia",
   icon = "onyxia.png",
-  summary = "Three phases: tank her on the ground facing the north wall, spread and kill whelps while she flies, "
-    .. "then handle the fears when she lands at **40%**.",
+  summary = "Three phases: tank her at the back of the room with the raid on her left side, kill the guards and "
+    .. "whelps while she flies, then handle the fears when she lands at **40%**.",
   spells = {
     ["Bellowing Roar"] = 18431, -- Method.gg also lists 445498
+    ["Berserker Rage"] = 18499,
+    ["Blast Nova"] = 1298428, -- the guards' cast
     ["Cleave"] = 19983, -- Method.gg also lists 68868
     -- Method.gg calls it "Breath" and lists 1297517 and 17086 (17086 is Classic's Deep Breath).
     ["Deep Breath"] = 1297517,
+    ["Fear Ward"] = 6346,
     ["Fireball"] = 18392,
     ["Flame Breath"] = 18435,
-    ["Knock Away"] = 19633,
     ["Tail Sweep"] = 15847, -- Method.gg also lists 68867
-    ["Wing Buffet"] = 18500,
+    ["Tremor Totem"] = 8143,
   },
   items = { -- Classic item ID; confirm on wowhead.com/forever
     ["Greater Fire Protection Potion"] = 13457,
@@ -24,13 +26,8 @@ return {
       name = "Before the pull",
       notes = {
         {
-          text = "Split the raid into two groups, **left** and **right**, for the phase 2 whelps. Assign a main "
-            .. "tank, a second tank, and whelp tanks on each side.",
-        },
-        { text = "Most of her damage is fire: bring a [Greater Fire Protection Potion]." },
-        {
-          roles = { "healer", "ranged" },
-          text = "**Priests:** set up a Fear Ward rotation on the main tank for phase 3.",
+          text = "While clearing the trash on the way in, either have **rogues** stagger their stuns or keep melee "
+            .. "DPS out of the trash kills.",
         },
       },
     },
@@ -38,46 +35,62 @@ return {
       name = "Phase 1 (100-65%): ground",
       notes = {
         {
-          text = "Only the main tank faces her: [Flame Breath] is a frontal cone and [Cleave] hits around her "
-            .. "target.",
+          text = "Phase 1 positions: everyone on her left side, tank at the back wall. Stay out of the tail zone.",
+          image = "onyxia-p1-positions.png",
+          alt = "Onyxia facing the back wall with the tank in front of her. Healers, melee and ranged stand in a "
+            .. "green zone on her left side; the red zone behind her is the tail.",
         },
-        { text = "Never stand behind her: [Tail Sweep] hits and knocks back anyone there." },
+        { roles = { "tank" }, text = "Pull Onyxia to the back of the room." },
+        { roles = { "melee", "ranged" }, text = "White damage only until she's established at the back." },
         {
-          roles = { "tank" },
-          text = "Pull her to the north wall with your back to it, so [Wing Buffet] can't knock you far.",
+          text = "On the pull the whole raid stays on her **left** side. Never get in front of the tank: her "
+            .. "frontal [Flame Breath] and [Cleave] one-shot you. Don't go too far left, or you pull whelps.",
         },
+        { text = "Stay out of her tail ([Tail Sweep]): fight from her side and don't move." },
         {
-          roles = { "tank" },
-          text = "**Second tank:** stay second on threat. [Knock Away] cuts the main tank's threat by **25%**.",
+          roles = { "melee", "ranged" },
+          text = "At **65%** pop all cooldowns, pump hard, and follow her to the back of the room.",
         },
-        { roles = { "melee" }, text = "Stand at her side, between the front and back legs." },
-        { roles = { "ranged", "healer" }, text = "Stand off her left side, spread out." },
-        { roles = { "melee", "ranged" }, text = "Give the tanks a few seconds of threat before you go all in." },
-        { roles = { "healer" }, text = "Tank damage is heavy at the start while the tanks get her in place." },
       },
     },
     {
-      name = "Phase 2 (65-40%): air and whelps",
+      name = "Phase 2 (65-40%): air, guards and whelps",
       notes = {
-        {
-          text = "At **65%** she takes off. Spread **8-10 yd**: [Fireball] hits the player with the most threat "
-            .. "and splashes.",
-        },
-        {
-          text = "[Deep Breath]: when the warning appears, get well out of her path and stay out of the fire "
-            .. "until it clears.",
-        },
-        { text = "Whelps pour out of the side caves: let the whelp tanks pick them up before you AoE." },
+        { roles = { "tank" }, text = "**2** assigned tanks take the whelps." },
         {
           roles = { "tank" },
-          text = "**Whelp tanks:** grab the whelps on your side. Don't be top threat on Onyxia: [Fireball] wipes "
-            .. "its target's threat.",
+          text = "Don't be top threat on Onyxia while she flies: [Fireball] wipes its target's threat.",
         },
-        { roles = { "melee" }, text = "Kill the whelps on your side." },
-        { roles = { "ranged" }, text = "Keep damaging Onyxia while tanks and melee handle the whelps." },
+        { roles = { "tank" }, text = "The **2** other tanks pick up the guards at the back." },
+        { roles = { "melee", "ranged" }, text = "Full DPS on the guards until they're dead." },
+        { roles = { "melee" }, text = "Run out of the guards' [Blast Nova] when it's being cast." },
         {
-          roles = { "healer" },
-          text = "Stay spread. Don't overheal the whelp tanks early, or the whelps come for you.",
+          text = "Spread out: don't stack, and don't move around more than you need to. Stay on your assigned "
+            .. "side.",
+        },
+        {
+          text = "[Fireball] hits the player with the most threat on Onyxia and splashes: stay **8-10 yd** apart.",
+        },
+        { roles = { "healer" }, text = "Get comfy on your assigned side." },
+        {
+          text = "Phase 2 positions: ranged and healers spread across the room and only move when a breath path "
+            .. "crosses them. Melee and whelp tanks on the sides, guard tanks at the back.",
+          image = "onyxia-p2-positions.png",
+          alt = "Onyxia's lair from above with Onyxia in the center and six red breath paths fanning out from her. "
+            .. "Ranged and healers are spread between the paths. Melee and a tank stand on the left and right "
+            .. "sides by the whelp caves, and two tanks hold the guards at the bottom.",
+        },
+        { roles = { "melee" }, text = "After the guards, stay on the whelps for the rest of phase 2." },
+        { roles = { "ranged" }, text = "After the guards, stay on Onyxia for the rest of phase 2." },
+        {
+          text = "Keep Onyxia in view, and never be in the path of her [Deep Breath]. Keep her on your focus "
+            .. "frame: target her and type **/focus** (or right-click her portrait and choose Set Focus), and her "
+            .. "frame stays up whoever you're targeting.",
+        },
+        { text = "Use [Greater Fire Protection Potion] liberally throughout this phase." },
+        {
+          roles = { "melee", "ranged" },
+          text = "Make sure Onyxia is floating in a decent position before you bring her to **40%**.",
         },
       },
     },
@@ -85,24 +98,29 @@ return {
       name = "Phase 3 (40-0%): ground and fear",
       notes = {
         {
-          text = "At **40%** she lands and phase 1 abilities return. Hold damage until the main tank has her "
-            .. "facing the north wall again.",
+          roles = { "melee", "ranged" },
+          text = "When she lands, stop DPS and let the tank pull her back to the phase 1 position.",
         },
         {
-          text = "[Bellowing Roar] fears the whole raid. **Shamans:** keep a Tremor Totem down. **Warriors:** "
-            .. "Berserker Rage. Get back to your spot when the fear ends.",
+          text = "Everyone back to the phase 1 position (her left side). Set up so a fear is unlikely to send you "
+            .. "into the whelps.",
         },
-        { text = "Don't stand on the cracks in the floor: they erupt in lava." },
+        { roles = { "tank" }, text = "Onyxia is tauntable in Forever: pick her up and move her back." },
         {
-          text = "Pulled threat? Run to the tank, not away: losing a player beats a [Flame Breath] or [Cleave] "
-            .. "on the raid.",
+          roles = { "healer", "ranged" },
+          text = "**Priests:** rotate [Fear Ward] on the tank, aiming for **100%** uptime.",
         },
-        { roles = { "tank" }, text = "Pick her up and turn her to the north wall again." },
-        { roles = { "healer", "ranged" }, text = "**Priests:** keep Fear Ward on the main tank." },
         {
-          roles = { "healer" },
-          text = "Fears interrupt your heals. **Holy paladins** can Divine Shield through one to keep healing "
-            .. "the tank.",
+          roles = { "tank" },
+          text = "**Warriors:** pop [Berserker Rage] off cooldown when [Bellowing Roar] is being cast.",
+        },
+        {
+          roles = { "healer", "melee", "ranged" },
+          text = "**Shamans:** keep a [Tremor Totem] down near the tank and the raid to break the fear.",
+        },
+        {
+          text = "At times [Bellowing Roar] will go off and fear you. Get back into a reasonable position and "
+            .. "chill.",
         },
       },
     },

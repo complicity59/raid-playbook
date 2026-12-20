@@ -65,7 +65,7 @@ describe("build", function()
     for _, file in ipairs(copiedSources(out)) do
       os.remove(out .. "/RaidPlaybook/" .. file)
     end
-    os.remove(out .. "/web/stay-inside-onyxia.jpg") -- copied unchanged; checked below
+    os.remove(out .. "/web/og-image.jpg") -- copied unchanged; checked below
     -- Addon TGAs are binary ImageMagick output; "converts images for the addon" checks them instead.
     os.execute("rm -rf '" .. out .. "/RaidPlaybook/images'")
     if os.getenv("UPDATE_GOLDEN") then
@@ -75,10 +75,19 @@ describe("build", function()
     assert(diff == "", "output differs from " .. EXPECTED .. " (run `make golden` if intended):\n" .. diff)
   end)
 
-  it("copies the home page guild photo unchanged", function()
+  it("shows the preview card on the home page", function()
     assert(build(out))
-    assert.equal(read("src/web/stay-inside-onyxia.jpg"), read(out .. "/web/stay-inside-onyxia.jpg"))
-    assert.truthy(read(out .. "/web/index.html"):find('src="stay-inside-onyxia.jpg"', 1, true))
+    assert.truthy(read(out .. "/web/index.html"):find('src="og-image.jpg"', 1, true))
+  end)
+
+  it("adds a link preview to every page", function()
+    assert(build(out))
+    assert.equal(read("src/web/og-image.jpg"), read(out .. "/web/og-image.jpg"))
+    for _, page in ipairs({ "index.html", "install.html", "molten-test/flame-lord.html" }) do
+      local html = read(out .. "/web/" .. page)
+      assert.truthy(html:find('<meta property="og:image" content="https://raidplaybook.com/og-image.jpg">', 1, true))
+      assert.truthy(html:find("&lt;stay inside&gt;'s raid playbook", 1, true))
+    end
   end)
 
   it("copies addon sources unchanged", function()

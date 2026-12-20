@@ -54,7 +54,7 @@ a:focus-visible, .roles input:focus-visible + label { outline: 2px solid var(--a
 /* Home page credit and guild photo. */
 .credits { margin-top: var(--space-lg); }
 .guild-photo { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
-.join { margin: var(--space-sm) 0 0; color: #fff; }
+.join { margin: var(--space-sm) 0 0; color: var(--white); }
 
 /* Install page. */
 .content h2 { margin: var(--space-lg) 0 var(--space-sm); font-size: 15px; color: var(--accent); }

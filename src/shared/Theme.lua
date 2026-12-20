@@ -10,6 +10,7 @@ local Theme = {
     sidebar = "#111114",
     border = "#3a3a44",
     text = "#e8e6e3",
+    white = "#ffffff", -- the home page join line; the title on hover
     muted = "#9a978f",
     accent = "#ffd100", -- WoW gold
     hover = "#24242b",

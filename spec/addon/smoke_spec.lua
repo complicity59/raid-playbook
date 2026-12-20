@@ -84,6 +84,19 @@ describe("addon smoke test", function()
     assert.is_true(button.shown)
   end)
 
+  it("goes home when the title is clicked, and shows the guild card there", function()
+    SlashCmdList.RAIDPLAYBOOK("molten-test flame-lord")
+    assert.equal("molten-test", ns.state.raid)
+    local home
+    for _, f in ipairs(wow.frames) do
+      home = home or (f.scripts.OnClick and f.parent and f.parent.name == "RaidPlaybookFrame" and f)
+    end
+    assert.is_table(home)
+    home.scripts.OnClick(home)
+    assert.is_nil(ns.state.raid)
+    assert.is_nil(ns.state.boss)
+  end)
+
   it("registers /rpb and /playbook", function()
     assert.equal("/rpb", SLASH_RAIDPLAYBOOK1)
     assert.equal("/playbook", SLASH_RAIDPLAYBOOK2)

@@ -11,13 +11,15 @@ local Strings = {
   noRaidsBody = "Strategies will appear here once they are added.",
   noNotesForRole = "Nothing specific for this role on this boss. Check the All tab.",
   minimapHint = "Click to open. Drag to move.", -- addon only: minimap button tooltip
+  -- Web only: the page description and link preview text when the site is shared.
+  siteDescription = "<stay inside>'s raid playbook. Available on the web and as a WoW Forever addon.",
   consumesTitle = "Helpful consumes", -- box at the top right of a boss with `consumes`
   raidTag = "Raid", -- label on notes for everyone
   positioningTag = "Positioning", -- label on notes with a diagram
   installAddon = "Install as addon", -- web only: title bar link to the install page
   sourceCode = "Access the source code on GitHub", -- web only: footer link to the repository
   broughtBy = "Brought to you by <stay inside>", -- web only: home page credit above the guild photo
-  guildPhotoAlt = "<stay inside> raiders gathered around Onyxia's body after the kill",
+  guildPhotoAlt = "Raid Playbook: the <stay inside> guild crest beside the title, over the raid at Onyxia's body",
   joinUs = "Join us on PvP Horde", -- web only: below the guild photo
 }
 

@@ -74,9 +74,14 @@ see it, it's installed.
 **Deliberate difference:** source link. Every web page has a muted footer below the window linking the GitHub
 repository (`Strings.sourceCode`, `html.lua` `SOURCE_URL`). The addon has no footer.
 
-**Deliberate difference:** home page credit. The web home page ends with "Brought to you by <stay inside>"
-(`Strings.broughtBy`), the guild photo and "Join us on PvP Horde" (`Strings.joinUs`) (`src/web/stay-inside-onyxia.jpg`, copied by the build). The addon's
-start screen has neither: it can't show JPEG, and the photo would cost addon size for no in-game use.
+Home page credit, in both: the home screen ends with "Brought to you by <stay inside>" (`Strings.broughtBy`), the
+link preview card (`src/web/og-image.jpg`) and "Join us on PvP Horde" (`Strings.joinUs`). The web shows the JPEG
+at column width; the build converts it for the addon to `images/home.tga` (488x256 in a 512x256 canvas,
+`Data.home.image`). The title (web brand link, addon title button) goes back to this screen.
+
+**Deliberate difference:** link previews. Every web page's `<head>` carries a description and Open Graph /
+Twitter card tags pointing at `og-image.jpg` (1200x630, made from the guild logo, kill screenshot and the title, in
+`src/web/`) on `html.SITE_URL`. The addon has nothing to share.
 
 **Deliberate difference:** minimap button. The addon has a round logo button on the minimap edge to open the
 window. The website has no counterpart: it's always open.

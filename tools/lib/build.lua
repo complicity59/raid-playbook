@@ -187,11 +187,30 @@ function Build.loadContent(ns, contentDir, includeExamples)
 end
 
 -- The addon's view of the content: same shape, text pre-rendered with WoW escapes.
+-- The home screen card (the website's link preview image, also on its home page). Planned like a diagram, but
+-- kept at most 256 tall so the texture canvas is 512x256 rather than 512x512.
+local function homeImagePlan()
+  return Images.planDiagram(html.PREVIEW_IMAGE, 512, 256)
+end
+
 function Build.addonData(ns, raids, version)
   local function wow(text, spells, items)
     return ns.Markup.render(text, "wow", spells, items)
   end
-  local data = { version = version, raids = {} }
+  local home = homeImagePlan()
+  local data = {
+    version = version,
+    raids = {},
+    home = {
+      image = {
+        path = TEXTURE_ROOT .. "home",
+        width = home.width,
+        height = home.height,
+        right = home.right,
+        bottom = home.bottom,
+      },
+    },
+  }
   for _, raid in ipairs(raids) do
     local r = { id = raid.id, name = wow(raid.name), bosses = {} }
     local textures = TEXTURE_ROOT .. raid.id .. "\\"
@@ -303,6 +322,14 @@ function Build.writeAddon(ns, raids, opts)
   -- The logo for the minimap button and the addon list (TOC IconTexture).
   mkdirp(outDir .. "/images")
   assert(
+    Images.writeDiagramTga(
+      root .. "/src/web/" .. html.PREVIEW_IMAGE.file,
+      outDir .. "/images/home.tga",
+      homeImagePlan()
+    ),
+    "ImageMagick failed on src/web/" .. html.PREVIEW_IMAGE.file
+  )
+  assert(
     Images.writeIconTga(
       root .. "/assets/raid-playbook-logo.png",
       outDir .. "/images/logo.tga",
@@ -325,8 +352,8 @@ function Build.writeWeb(ns, raids, opts)
   writeFile(outDir .. "/style.css", css)
   writeFile(outDir .. "/index.html", html.indexPage(ns, raids, opts.version))
   writeFile(outDir .. "/" .. html.INSTALL_PAGE, html.installPage(ns, raids, opts.version))
-  local photo = html.GUILD_PHOTO.file
-  writeFile(outDir .. "/" .. photo, assert(readFile(opts.root .. "/src/web/" .. photo)))
+  local preview = html.PREVIEW_IMAGE.file -- the link preview card, also shown on the home page
+  writeFile(outDir .. "/" .. preview, assert(readFile(opts.root .. "/src/web/" .. preview)))
   for _, raid in ipairs(raids) do
     mkdirp(outDir .. "/" .. raid.id)
     -- The site serves the original PNGs; html.lua sizes them with the same plan as the addon.

@@ -316,6 +316,22 @@ local function renderContent(boss)
     y = y - placeText(GameFontNormalLarge, C.accent, 0, y, contentW, empty and Strings.noRaids or Strings.pickRaidTitle)
     y = y - GAP
     y = y - placeText(GameFontHighlight, C.text, 0, y, contentW, empty and Strings.noRaidsBody or Strings.pickRaidBody)
+    -- Same as the website's home page: "Brought to you by <stay inside>", the card, and the join line.
+    local img = ns.Data.home and ns.Data.home.image
+    if img then
+      y = y - Theme.space.lg
+      y = y - placeText(GameFontNormal, C.accent, 0, y, contentW, Strings.broughtBy)
+      y = y - GAP
+      local scale = math.min(1, contentW / img.width)
+      local w, h = math.floor(img.width * scale + 0.5), math.floor(img.height * scale + 0.5)
+      local tex = acquireTexture()
+      tex:SetTexture(img.path)
+      tex:SetTexCoord(0, img.right, 0, img.bottom)
+      tex:SetSize(w, h)
+      tex:SetPoint("TOPLEFT", 0, y)
+      y = y - h - GAP
+      y = y - placeText(GameFontHighlight, C.white, 0, y, contentW, Strings.joinUs)
+    end
     frame.child:SetHeight(-y + PAD)
     return
   end
@@ -413,6 +429,19 @@ local function createWindow()
   title:SetPoint("TOPLEFT", PAD, -10)
   title:SetText(Strings.appName)
   setColor(title, C.accent)
+  -- Like the website's brand link: clicking the title goes home (the raid list). Brightens on hover.
+  local home = CreateFrame("Button", nil, frame)
+  home:SetAllPoints(title)
+  home:SetScript("OnClick", function()
+    State.showRaidList(ns.state)
+    UI.Refresh()
+  end)
+  home:SetScript("OnEnter", function()
+    setColor(title, C.white)
+  end)
+  home:SetScript("OnLeave", function()
+    setColor(title, C.accent)
+  end)
 
   -- Always visible: the git tag (v1.2.3) or commit this build came from, same as the website's title bar.
   local version = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
