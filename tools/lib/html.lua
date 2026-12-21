@@ -21,6 +21,7 @@ local ROLE_SCRIPT = [[
 -- zip; `make deploy` uploads it to the server's downloads folder (served at /downloads/ by nginx).
 M.INSTALL_PAGE = "install.html"
 M.SOURCE_URL = "https://github.com/complicity59/raid-playbook"
+M.CURSEFORGE_URL = "https://www.curseforge.com/wow/addons/raid-playbook-forever"
 -- Link previews (Open Graph / Twitter cards) when the site is shared: the image is copied from src/web/ by the
 -- build. Crawlers need an absolute image URL, so it points at the live site.
 M.SITE_URL = "https://raidplaybook.com/"
@@ -161,13 +162,17 @@ function M.installPage(ns, raids, version)
     sidebar = sidebar,
     main = {
       "<h1>" .. esc(Strings.installAddon) .. "</h1>",
-      '<p class="summary">Raid Playbook will be on <strong>CurseForge</strong> shortly: it\'s waiting for moderator '
-        .. "approval. Until then, download the zip below and install it by hand.</p>",
-      '<p><a class="download" href="'
-        .. M.addonDownloadHref(version)
-        .. '" download>Download '
-        .. esc(zip)
-        .. "</a></p>",
+      '<p class="summary">Install Raid Playbook with <strong>CurseForge</strong>, or download the zip and install '
+        .. "it by hand.</p>",
+      "<h2>Install with CurseForge</h2>",
+      '<p><a class="download" href="' .. M.CURSEFORGE_URL .. '">Get Raid Playbook on CurseForge</a></p>',
+      '<ol class="steps">',
+      "<li>Open the CurseForge app and choose <strong>World of Warcraft</strong>.</li>",
+      "<li>Pick the <strong>WoW Forever</strong> install, search for <strong>Raid Playbook</strong> and click "
+        .. "<strong>Install</strong>. Or open the link above and click <strong>Install</strong>.</li>",
+      "<li>Restart WoW, then type <code>/rpb</code> in game.</li>",
+      "<li>CurseForge keeps it up to date for you.</li>",
+      "</ol>",
       '<img class="screenshot" src="'
         .. M.ADDON_SCREENSHOT.file
         .. '" alt="'
@@ -177,7 +182,12 @@ function M.installPage(ns, raids, version)
         .. '" height="'
         .. M.ADDON_SCREENSHOT.height
         .. '" loading="lazy">',
-      "<h2>Install</h2>",
+      "<h2>Manual install</h2>",
+      '<p><a class="download" href="'
+        .. M.addonDownloadHref(version)
+        .. '" download>Download '
+        .. esc(zip)
+        .. "</a></p>",
       '<ol class="steps">',
       "<li>Download the zip above.</li>",
       "<li>Open your WoW Forever AddOns folder:<br>"
@@ -190,7 +200,7 @@ function M.installPage(ns, raids, version)
         .. "is enabled. If it says out of date, tick <strong>Load out of date AddOns</strong>.</li>",
       "<li>In game, type <code>/rpb</code> or <code>/playbook</code>, or open it from the minimap addon menu.</li>",
       "</ol>",
-      "<h2>Update</h2>",
+      "<h2>Manual update</h2>",
       "<p>Delete the old <code>RaidPlaybook</code> folder from <code>AddOns</code>, extract the new zip in its "
         .. "place, and restart WoW.</p>",
     },

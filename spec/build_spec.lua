@@ -180,6 +180,13 @@ describe("build", function()
     assert.truthy(read(out .. "/web/molten-test/flame-lord.html"):find('href="../install.html"', 1, true))
     -- Same name `make package` gives the zip and `make deploy` uploads to the downloads folder.
     assert.truthy(read(out .. "/web/install.html"):find('href="downloads/RaidPlaybook-v1.2.3.zip"', 1, true))
+    assert.truthy(
+      read(out .. "/web/install.html"):find(
+        'href="https://www.curseforge.com/wow/addons/raid-playbook-forever"',
+        1,
+        true
+      )
+    )
   end)
 
   it("reports every content problem with its file and writes nothing", function()
