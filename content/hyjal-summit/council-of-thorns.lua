@@ -20,6 +20,13 @@ return {
     {
       name = "Whole fight",
       notes = {
+        {
+          text = "Each druid with its own tank, spread apart. Melee on the druids, ranged and healers spread to "
+            .. "the west. Hunters Tranquilizing Shot the bear.",
+          image = "council-of-thorns-positions.png",
+          alt = "Four druids on the platform, a tank on each, melee beside them, ranged and two healers spread "
+            .. "to the west, with an arrow marking the hunter's Tranquilizing Shot on the bear",
+        },
         { text = "Roster: **4 tanks, 5 healers, 11 DPS**." },
         {
           text = "All four druids share one health pool. Keep them apart: each has a **20 yd** aura that buffs "
@@ -62,6 +69,10 @@ return {
       name = "Lady Starsong (balance)",
       notes = {
         { text = "[Mass Insect Swarm] poisons about **10** players: **druids, shamans and paladins** cure it asap." },
+        {
+          roles = { "tank" },
+          text = "Position Starsong slightly off to the side, away from the others, because of [Moonfire].",
+        },
         {
           roles = { "tank" },
           text = "Dispelling [Moonfire] leaves a pool under you: step out of it. Line of sight doesn't stop her casts.",

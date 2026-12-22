@@ -17,6 +17,11 @@ return {
     {
       name = "Whole fight",
       notes = {
+        {
+          text = "Tanks on the west side with him facing them. Melee, ranged and healers below him to the south.",
+          image = "nythus-the-dreambound-positions.png",
+          alt = "Nythus facing west toward the two tanks, with melee, ranged and two healers grouped below him",
+        },
         { text = "Roster: **2 tanks, 6 healers, 12 DPS**." },
         {
           text = "He starts friendly: speak to him to begin. The fight ends at **10%**, when he turns friendly again.",
