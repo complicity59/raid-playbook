@@ -2,7 +2,7 @@ return {
   id = "anara-chillwind",
   name = "Anara Chillwind",
   icon = "anara-chillwind.png",
-  summary = "Stay tight as a group and move her clockwise around the platform. Marked players step out "
+  summary = "Stack her outside the circle and move clockwise from raid marker to raid marker. Marked players step out "
     .. "before they're dispelled. Lunar phase, then Umbral, then Singularity, then back to Lunar.",
   spells = {
     ["Astral Bulwark"] = false, -- spell ID not found yet
@@ -19,14 +19,15 @@ return {
       name = "Whole fight",
       notes = {
         {
-          text = "Stack tight with the boss and move her clockwise around the platform. Marked players step "
-            .. "out to be dispelled; on [Lunar Fire] the tanks swap and the old tank runs out.",
+          text = "Raid stacked on her outside the circle. After each [Starfall] cast, move to the next marker "
+            .. "clockwise. Marked players (Lunar and Umbral) step just outside the stack to be dispelled; a tank "
+            .. "with [Lunar Fire] goes into the circle.",
           image = "anara-chillwind-positions.png",
-          alt = "Anara on the inner edge of the ring with both tanks beside her and the raid stacked tight "
-            .. "behind. Lunar Mark players step out to the northwest to be dispelled, the tank with Lunar "
-            .. "Fire runs out west, and arrows show the group moving clockwise along the platform.",
+          alt = "Anara outside the central ring near the top with a tank and the raid stacked on her, raid "
+            .. "markers placed around the ring. Arrows send marked players just outside the stack, a tank into the "
+            .. "circle to be dispelled, and the raid to the next marker clockwise",
         },
-        { text = "Stay tight in a circle: we move her around the circle." },
+        { text = "Stack her outside the circle, progressing clockwise around the raid markers." },
       },
     },
     {
@@ -40,8 +41,8 @@ return {
             .. "no one else has used.",
         },
         {
-          text = "[Astral Bulwark]: she jumps to the middle. Everyone go to **one** side of her: she then casts "
-            .. "[Lunar Cascade], which knocks everyone back together and keeps us in range of the healers.",
+          text = "[Astral Bulwark]: she jumps to the middle, then casts [Lunar Cascade], which knocks everyone "
+            .. "back. Position yourself with the raid marker you should be pushed back into at your back.",
         },
         {
           roles = { "tank" },

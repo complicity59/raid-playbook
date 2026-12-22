@@ -21,11 +21,14 @@ return {
       name = "Whole fight",
       notes = {
         {
-          text = "Each druid with its own tank, spread apart. Melee on the druids, ranged and healers spread to "
-            .. "the west. Hunters Tranquilizing Shot the bear.",
+          text = "Each druid tanked apart around the platform, each with its own tank. Ranged on **Baelin** {skull}, "
+            .. "melee on **Mave** {cross}. Switch to **Mave** {cross} when [Barkskin] is active. {triangle} is tanked "
+            .. "off to the side.",
           image = "council-of-thorns-positions.png",
-          alt = "Four druids on the platform, a tank on each, melee beside them, ranged and two healers spread "
-            .. "to the west, with an arrow marking the hunter's Tranquilizing Shot on the bear",
+          alt = "Four druids around the edge of the platform, each with a tank: skull and cross on the west "
+            .. "edge, diamond in the northeast and triangle in the southeast with a starburst around it. Ranged "
+            .. "and two healers in the middle, melee on cross, and an arrow from skull to cross reading switch "
+            .. "to Mave when Barkskin is active.",
         },
         { text = "Roster: **4 tanks, 5 healers, 11 DPS**." },
         {
@@ -36,6 +39,10 @@ return {
           text = "Lower area: **Elder Sendariel**. Upper area: **Baelin Ashleaf**, **Mave Whisperwind** and "
             .. "**Lady Starsong**.",
         },
+        {
+          text = "[Barkskin] (**75%** less damage) can land on any boss (or a treant): DPS move focus to a "
+            .. "different boss until it fades.",
+        },
         { roles = { "tank" }, text = "One tank per druid. Pick yours up and take it to its spot." },
       },
     },
@@ -43,20 +50,29 @@ return {
       name = "Baelin Ashleaf (feral)",
       notes = {
         {
-          text = "Most DPS focus **Baelin**. After bear form he's stunned for **10 sec** and takes **25%** more damage: burn him.",
+          roles = { "ranged" },
+          text = "Ranged DPS on **Baelin**. When [Barkskin] is up on him, swap to **Mave**.",
+        },
+        {
+          text = "After bear form he's stunned for **10 sec** and takes **25%** more damage: burn him.",
         },
         {
           roles = { "tank" },
           text = "Tank him behind a pillar so his [Empowering Roar] can't reach the other druids.",
         },
-        { roles = { "tank" }, text = "[Maul] hits for **10k+**: be near full health for each one." },
+        { roles = { "tank" }, text = "[Maul] hits for **7,591**: be near full health for each one." },
         { roles = { "healer" }, text = "Dedicated healer on Baelin's tank: keep them topped for [Maul]." },
+        {
+          text = "Keep **Baelin** in a frost trap the entire time and kite his adds around. Assigned ranged AoE "
+            .. "the adds down.",
+        },
         { roles = { "ranged" }, text = "**Hunters:** Tranquilizing Shot every [Tiger's Fury]." },
       },
     },
     {
       name = "Mave Whisperwind (resto)",
       notes = {
+        { roles = { "melee" }, text = "Melee DPS on **Mave**." },
         { text = "Interrupt **every** [Tranquility] (about every **20 sec**)." },
         {
           roles = { "tank" },
@@ -86,10 +102,8 @@ return {
     {
       name = "Elder Sendariel (lower area)",
       notes = {
-        { text = "[Hurricane] hits players within about **40 yd**: keep the main raid out of range." },
         {
-          text = "[Barkskin] (**75%** less damage) can land on him or a treant: don't hit that target. Swap to "
-            .. "another one.",
+          text = "[Hurricane] targets a random player: everyone near it, ranged or melee, moves out of it.",
         },
         {
           text = "Kite [Force of Nature] treants with slows, roots and stuns, and AoE them down when they're "

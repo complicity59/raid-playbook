@@ -21,16 +21,17 @@ return {
       name = "Phase 1: Huntresses",
       notes = {
         {
-          text = "A tank on each Huntress below **Ala'ro**, melee on **Sylandris**, ranged spread behind and healers "
-            .. "at the back. **Druids of the Talon** stand on the icebergs to the sides.",
+          text = "A tank on each Huntress below **Ala'ro**, melee on **Aelandra** {skull}, ranged spread behind "
+            .. "and healers at the back. Numbers show the add kill order: **Druid of the Claw** (1), then the "
+            .. "**Druids of the Talon** on {diamond} (2) and {triangle} (3).",
           image = "elder-minderel-positions.png",
-          alt = "Ala'ro the bear at the north. Below it the two Huntresses stand side by side, each with a "
-            .. "tank. Melee are on the left Huntress, three ranged spread out behind them and two healers at "
-            .. "the back. Two Druids of the Talon stand on icebergs to the far west and east.",
+          alt = "Ala'ro the bear at the north. Below it the two Huntresses, each with a tank: Sylandris marked "
+            .. "with a cross on the left, Aelandra marked with a skull on the right with melee and small adds "
+            .. "beside her. Ranged spread behind and two healers at the back. Druid of the Claw is numbered 1 "
+            .. "at the top right, the Druid of the Talon on the diamond iceberg 2 and on the triangle iceberg 3.",
         },
-        { text = "Burn **Sylandris** first." },
+        { text = "Burn **Aelandra** first {skull}." },
         { roles = { "tank" }, text = "One tank on each Huntress." },
-        { roles = { "healer" }, text = "Keep **Ala'ro** (the friendly bear) healed at all times." },
         { roles = { "ranged", "healer" }, text = "Spread out to avoid extra [Glaive] damage." },
         {
           roles = { "ranged", "healer" },
@@ -41,12 +42,13 @@ return {
     {
       name = "Phase 2: 50% switches",
       notes = {
-        { text = "At **50%** **Sylandris** casts [Lunar Rage]: switch to **Aelandra**." },
-        { text = "**Aelandra** does the same at **50%**: switch back to **Sylandris**." },
         {
-          text = "**Druid of the Claw** joins and goes [Berserk]: it one-shots anything. A hunter keeps a slow "
-            .. "on it while the rest of the raid burns it.",
+          roles = { "melee" },
+          text = "When **Druid of the Claw** (bear) is up, all melee on him. Stun him and burn him: once he goes "
+            .. "[Berserk] he one-shots anyone he gets to.",
         },
+        { text = "At **50%** **Aelandra** casts [Lunar Rage]: switch to **Sylandris**." },
+        { text = "Stay on **Sylandris** until her [Lunar Rage] at **50%**, then switch back to **Aelandra**." },
         { text = "Once both Huntresses are dead, heal **Ala'ro** to full and Elder Minderel joins." },
         {
           roles = { "tank" },
@@ -55,7 +57,8 @@ return {
         { roles = { "melee" }, text = "Cleave down the adds." },
         {
           roles = { "ranged" },
-          text = "**Druids of the Talon** show up on the icebergs: burn them one at a time, then go back to the boss.",
+          text = "**Druids of the Talon** on the icebergs are your #1 focus: {diamond} first, then {triangle}. Then "
+            .. "go back to the boss.",
         },
       },
     },
