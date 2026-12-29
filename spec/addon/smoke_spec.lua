@@ -115,7 +115,7 @@ describe("addon smoke test", function()
         end
       end
     end
-    assert.same({ raid = "older-raid", boss = "first", role = "ranged" }, {
+    assert.same({ raid = "older-raid", boss = "first", role = "lead" }, {
       raid = RaidPlaybookDB.raid,
       boss = RaidPlaybookDB.boss,
       role = RaidPlaybookDB.role,
@@ -214,7 +214,7 @@ describe("addon smoke test", function()
     window.scripts.OnSizeChanged(window, 1000, 700)
     grip.scripts.OnMouseUp(grip)
     -- The fake frame reports a 0x0 size, so the saved size is the minimum: what matters is that it's saved.
-    assert.same({ 660, 400 }, RaidPlaybookDB.size)
+    assert.same({ 730, 400 }, RaidPlaybookDB.size)
     SlashCmdList.RAIDPLAYBOOK("reset")
     assert.is_nil(RaidPlaybookDB.size)
     assert.is_nil(RaidPlaybookDB.point)

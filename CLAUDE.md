@@ -55,7 +55,9 @@ nowhere else.
 
 - Target client: **WoW Forever** (Classic-based, mainline UI APIs), TOC interface `16001`, AddOns folder
   `_forever_/Interface/AddOns`.
-- Role tabs: **All · Tank · Healer · Melee · Ranged**. Healers are their own group.
+- Role tabs: **All · Tank · Healer · Melee · Ranged · Raid Lead**. Healers are their own group. **Raid Lead** isn't
+  a role: it shows only each phase's `calls` (numbered, ordered lines to say to the raid), with no summary, notes or
+  images, and calls show under no other tab.
 - Note classes: **Raid** (no roles; every tab), **role** notes (All + their roles), **Positioning** (has an image;
   All + its roles, so untagged = All only). No bullets: every note shows a label.
 - Website hosting, **temporary**: a test Ubuntu server with nginx, for validation until the site moves to official

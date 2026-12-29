@@ -15,6 +15,13 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "Boss on {circle}. Nobody in front.",
+        "Edge and entrance are lethal.",
+        "Out of [Multi-Shot] and [Freezing Arrow].",
+        "Tanks swap at **3** [Chilling Blade].",
+        "[Howling Wind]: walk into the push.",
+      },
       notes = {
         {
           text = "Boss on {circle}, facing the tanks to the west: the area in front of him is dangerous. Raid "
@@ -56,6 +63,9 @@ return {
     },
     {
       name = "Last phase: 15%",
+      calls = {
+        "**15%**: all cooldowns. Berserk at **4:30**.",
+      },
       notes = {
         {
           roles = { "melee", "ranged" },

@@ -17,6 +17,13 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "[Nature Protection Potion] now.",
+        "Tank faces him away: [Wild Slash].",
+        "Off-tank: treants behind the boss. Cleave them.",
+        "[Heaven's Wrath]: run to the ring edge.",
+        "Dispel [Entangling Roots].",
+      },
       notes = {
         {
           text = "Positions: tank north on the edge, melee behind the boss, ranged and healers spread in the middle.",

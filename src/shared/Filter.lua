@@ -2,9 +2,12 @@
 -- the web output encodes the same decision in data-roles attributes, and spec/build_spec.lua proves the two agree.
 --
 -- Every note belongs to one class:
---   Raid         no roles, no image: for everyone, shown under every tab.
+--   Raid         no roles, no image: for everyone, shown under every role tab.
 --   role         roles, no image: shown under "all" and under each listed role.
 --   Positioning  has an image: shown under "all", plus each listed role (none = "all" only).
+--
+-- The Raid Lead tab ("lead") is different: it shows no notes and no summary, only each phase's `calls`, the
+-- ordered lines a raid leader says out loud. Calls show under no other tab.
 local _, ns = ...
 ns = ns or {}
 
@@ -26,24 +29,39 @@ function Filter.isVisible(note, role)
   if role == ns.Roles.ALL then
     return true
   end
+  if role == ns.Roles.LEAD then
+    return false
+  end
   if note.roles == nil and not note.image then
     return true -- a Raid note
   end
   return hasRole(note, role)
 end
 
--- The boss's phases with only the notes visible to `role`. Phases left empty are dropped.
+-- False on the Raid Lead tab, which shows only the calls: no summary and no "Helpful consumes" box.
+function Filter.showsSummary(role)
+  return role ~= ns.Roles.LEAD
+end
+
+-- The boss's phases with only the notes visible to `role`. Phases left empty are dropped. Under the Raid Lead
+-- tab each phase with calls is returned as { name, notes = {}, calls }.
 function Filter.phasesFor(boss, role)
   local phases = {}
   for _, phase in ipairs(boss.phases) do
-    local notes = {}
-    for _, note in ipairs(phase.notes) do
-      if Filter.isVisible(note, role) then
-        notes[#notes + 1] = note
+    if role == ns.Roles.LEAD then
+      if phase.calls and #phase.calls > 0 then
+        phases[#phases + 1] = { name = phase.name, notes = {}, calls = phase.calls }
       end
-    end
-    if #notes > 0 then
-      phases[#phases + 1] = { name = phase.name, notes = notes }
+    else
+      local notes = {}
+      for _, note in ipairs(phase.notes) do
+        if Filter.isVisible(note, role) then
+          notes[#notes + 1] = note
+        end
+      end
+      if #notes > 0 then
+        phases[#phases + 1] = { name = phase.name, notes = notes }
+      end
     end
   end
   return phases
@@ -60,6 +78,25 @@ function Filter.notesFor(boss, role)
   return notes
 end
 
+-- Flat list of the Raid Lead calls, in display order.
+function Filter.callsFor(boss)
+  local calls = {}
+  for _, phase in ipairs(Filter.phasesFor(boss, ns.Roles.LEAD)) do
+    for _, call in ipairs(phase.calls) do
+      calls[#calls + 1] = call
+    end
+  end
+  return calls
+end
+
+-- What a tab says when it shows nothing on a boss.
+function Filter.emptyMessage(role)
+  if role == ns.Roles.LEAD then
+    return ns.Strings.noCallsForLead
+  end
+  return ns.Strings.noNotesForRole
+end
+
 -- Role tabs (excluding "all") that show at least one note in `notes`, in Roles.list order. The web generator
 -- writes this into data-roles so CSS can hide notes and phases a tab doesn't show.
 function Filter.rolesSeeing(notes)
@@ -73,6 +110,15 @@ function Filter.rolesSeeing(notes)
         end
       end
     end
+  end
+  return list
+end
+
+-- Tabs (excluding "all") that show the phase: those that see any of its notes, plus "lead" if it has calls.
+function Filter.rolesSeeingPhase(phase)
+  local list = Filter.rolesSeeing(phase.notes)
+  if phase.calls and #phase.calls > 0 then
+    list[#list + 1] = ns.Roles.LEAD
   end
   return list
 end

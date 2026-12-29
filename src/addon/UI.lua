@@ -57,12 +57,12 @@ local function acquireString(font)
   local fs = pool.strings[pool.usedStrings]
   if not fs then
     fs = frame.child:CreateFontString(nil, "OVERLAY")
-    fs:SetJustifyH("LEFT")
     fs:SetJustifyV("TOP")
     fs:SetWordWrap(true)
     pool.strings[pool.usedStrings] = fs
   end
   fs:SetFontObject(font)
+  fs:SetJustifyH("LEFT") -- a previous user may have been a right-aligned call number
   fs:ClearAllPoints()
   fs:Show()
   return fs
@@ -306,6 +306,19 @@ local function renderNote(note, y)
   return h
 end
 
+-- One Raid Lead call: the number right-aligned in its column, then the wrapped text, like the web's <ol>.
+local CALL_NUMBER_W = Theme.size.callNumberWidth
+local function renderCall(i, text, y)
+  local x = NOTE_INSET + CALL_NUMBER_W + Theme.space.xs
+  local number = acquireString(GameFontHighlight)
+  number:SetPoint("TOPLEFT", NOTE_INSET, y)
+  number:SetWidth(CALL_NUMBER_W)
+  number:SetJustifyH("RIGHT")
+  number:SetText(i .. ".")
+  setColor(number, C.muted)
+  return placeText(GameFontHighlight, C.text, x, y, contentW - x, text)
+end
+
 local function renderContent(boss)
   releaseAll()
   local y = 0
@@ -337,8 +350,11 @@ local function renderContent(boss)
   end
 
   -- "Helpful consumes" box at the top right; the title and summary wrap beside it, like the web's float.
+  -- The Raid Lead tab shows neither the box nor the summary (Filter.showsSummary).
+  local role = ns.state.role
+  local showSummary = Filter.showsSummary(role)
   local textW, boxBottom = contentW, 0
-  if boss.consumes then
+  if boss.consumes and showSummary then
     local boxW = Theme.size.consumesWidth
     local boxX, inner = contentW - boxW, GAP
     local by = -inner
@@ -357,15 +373,17 @@ local function renderContent(boss)
     textW = contentW - boxW - PAD
   end
   y = y - placeText(GameFontNormalLarge, C.accent, 0, y, textW, boss.name)
-  y = y - GAP
-  y = y - placeText(GameFontHighlight, C.text, 0, y, textW, boss.summary)
+  if showSummary then
+    y = y - GAP
+    y = y - placeText(GameFontHighlight, C.text, 0, y, textW, boss.summary)
+  end
   y = math.min(y, boxBottom) - PAD
   renderRoleTabs(y)
   y = y - ROW_H - Theme.space.lg
 
-  local phases = Filter.phasesFor(boss, ns.state.role)
+  local phases = Filter.phasesFor(boss, role)
   if #phases == 0 then
-    y = y - placeText(GameFontHighlight, C.muted, 0, y, contentW, Strings.noNotesForRole)
+    y = y - placeText(GameFontHighlight, C.muted, 0, y, contentW, Filter.emptyMessage(role))
   end
   for i, phase in ipairs(phases) do
     if i > 1 then
@@ -375,6 +393,9 @@ local function renderContent(boss)
     y = y - GAP
     for _, note in ipairs(phase.notes) do
       y = y - renderNote(note, y) - GAP
+    end
+    for n, call in ipairs(phase.calls or {}) do
+      y = y - renderCall(n, call, y) - GAP
     end
   end
   frame.child:SetHeight(-y + PAD)

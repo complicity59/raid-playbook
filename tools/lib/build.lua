@@ -253,6 +253,12 @@ function Build.addonData(ns, raids, version)
           end
           p.notes[#p.notes + 1] = n
         end
+        if phase.calls then
+          p.calls = {}
+          for i, call in ipairs(phase.calls) do
+            p.calls[i] = wow(call, spells, items)
+          end
+        end
         b.phases[#b.phases + 1] = p
       end
       r.bosses[#r.bosses + 1] = b

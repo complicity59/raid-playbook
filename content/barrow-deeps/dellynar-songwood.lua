@@ -17,6 +17,12 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "Two soak groups: **1 tank, 1 healer, 3 DPS** each.",
+        "Melee east, ranged and healers close west.",
+        "Away from images during [Arcane Cascade].",
+        "[Runic Tempest]: **5 yd** out, defensive.",
+      },
       notes = {
         {
           text = "Both tanks south of him, melee on the east side, ranged and healers close on the west side.",
@@ -38,6 +44,11 @@ return {
     },
     {
       name = "Loop: Arcane Orb x2, Inexorable Advance",
+      calls = {
+        "[Arcane Orb]: active tank's group, **3** soak.",
+        "Tanks swap after each orb.",
+        "[Inexorable Advance]: run to the far side, back to center after the dash.",
+      },
       notes = {
         {
           text = "[Arcane Orb] goes at the active tank: **3** players from that tank's group stand between the "
@@ -67,6 +78,9 @@ return {
     },
     {
       name = "10%: Time Stop",
+      calls = {
+        "**10%**: [Time Stop]. Fight over.",
+      },
       notes = {
         {
           text = "[Time Stop] stuns everyone for **12 sec**, then [Open Portal]: he leaves and the fight ends.",

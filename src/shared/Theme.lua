@@ -50,8 +50,8 @@ local Theme = {
     consumesWidth = 190, -- the "Helpful consumes" box at the top right of a boss
     windowWidth = 800, -- addon window
     windowHeight = 600, -- shows 10 bosses in tall icon rows; longer lists scroll (mouse wheel)
-    -- Resize bounds for the addon window's grip. The minimum width fits the sidebar and all five role tabs.
-    windowMinWidth = 660,
+    -- Resize bounds for the addon window's grip. The minimum width fits the sidebar and all six tabs.
+    windowMinWidth = 730,
     windowMinHeight = 400,
     windowMaxWidth = 1400,
     windowMaxHeight = 1000,
@@ -59,6 +59,7 @@ local Theme = {
     sidebarWidth = 220,
     rowHeight = 22, -- sidebar entries and role tabs
     edgeWidth = 3, -- colored bar on role-specific notes
+    callNumberWidth = 24, -- the "1." column of the Raid Lead calls
     iconSize = 40, -- boss icons in the sidebar, both UIs
     bossRowHeight = 48, -- boss rows in a raid that has icons (names may wrap to two lines)
     iconTexture = 64, -- boss icons are resized to this square for the addon

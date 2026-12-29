@@ -9,7 +9,7 @@ local RAID_KEYS = { id = true, name = true, order = true, bosses = true, wings =
 local WING_KEYS = { name = true, bosses = true }
 local BOSS_KEYS =
   { id = true, name = true, icon = true, summary = true, spells = true, items = true, consumes = true, phases = true }
-local PHASE_KEYS = { name = true, notes = true }
+local PHASE_KEYS = { name = true, notes = true, calls = true }
 local NOTE_KEYS = { text = true, roles = true, image = true, alt = true }
 
 -- Image files live in content/<raid>/images/ and are referenced by bare file name.
@@ -288,6 +288,17 @@ function Schema.validateBoss(boss, fileId)
       else
         for j, note in ipairs(phase.notes) do
           validateNote(note, join(path, "notes[" .. j .. "]"), err, refs)
+        end
+      end
+      -- Optional: the Raid Lead tab's lines for this phase, in the order they're said.
+      if phase.calls ~= nil then
+        local callsPath = join(path, "calls")
+        if not isArray(phase.calls) or #phase.calls == 0 then
+          err(callsPath, 'must be a non-empty list of lines, like { "Stack on {skull}." }, or left out')
+        else
+          for j, call in ipairs(phase.calls) do
+            checkText(call, callsPath .. "[" .. j .. "]", err, refs)
+          end
         end
       end
     end

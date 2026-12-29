@@ -33,6 +33,11 @@ return {
     },
     {
       name = "Phase 1 (100-65%): ground",
+      calls = {
+        "Everyone on her left. Never in front or at the tail.",
+        "White damage until she's at the back.",
+        "**65%**: cooldowns.",
+      },
       notes = {
         {
           text = "Phase 1 positions: everyone on her left side, tank at the back wall. Stay out of the tail zone.",
@@ -55,6 +60,12 @@ return {
     },
     {
       name = "Phase 2 (65-40%): air, guards and whelps",
+      calls = {
+        "Guards first. Then melee whelps, ranged Onyxia.",
+        "Spread **8-10 yd**. Stay out of [Deep Breath].",
+        "[Greater Fire Protection Potion] now.",
+        "Don't push **40%** until she's in position.",
+      },
       notes = {
         { roles = { "tank" }, text = "**2** assigned tanks take the whelps." },
         {
@@ -96,6 +107,11 @@ return {
     },
     {
       name = "Phase 3 (40-0%): ground and fear",
+      calls = {
+        "She lands: stop DPS until the tank moves her.",
+        "Back to her left side.",
+        "[Bellowing Roar]: [Fear Ward], [Tremor Totem], [Berserker Rage].",
+      },
       notes = {
         {
           roles = { "melee", "ranged" },

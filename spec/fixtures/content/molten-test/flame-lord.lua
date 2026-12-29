@@ -20,6 +20,7 @@ return {
         { roles = { "healer" }, text = "Healer note.", image = "positions.png", alt = "Healer spots" },
         { roles = { "melee", "ranged" }, text = "Melee and ranged note at {skull}." },
       },
+      calls = { "Stack on {skull}.", "Dodge [Ember Rain]." },
     },
     {
       name = "Phase 2 (tank and healer only)",

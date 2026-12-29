@@ -28,6 +28,7 @@
   --icon-size: 40px;
   --boss-row-height: 48px;
   --consumes-width: 190px;
+  --call-number-width: 24px;
 }
 
 /* Role filter: mirrors Filter.isVisible via data-roles (the tabs that show a note or phase). */
@@ -43,6 +44,12 @@ body:has(#role-melee:checked) .empty[data-empty-for~="melee"] { display: block; 
 body:has(#role-ranged:checked) .note:not([data-roles~="ranged"]),
 body:has(#role-ranged:checked) .phase:not([data-roles~="ranged"]) { display: none; }
 body:has(#role-ranged:checked) .empty[data-empty-for~="ranged"] { display: block; }
+body:has(#role-lead:checked) .note:not([data-roles~="lead"]),
+body:has(#role-lead:checked) .phase:not([data-roles~="lead"]) { display: none; }
+body:has(#role-lead:checked) .empty[data-empty-for~="lead"] { display: block; }
+body:has(#role-lead:checked) .summary,
+body:has(#role-lead:checked) .consumes { display: none; }
+body:has(#role-lead:checked) .calls { display: block; }
 
 .note.tag-tank { border-left-color: var(--role-tank); }
 .note.tag-tank .tag { color: var(--role-tank); }
@@ -231,6 +238,10 @@ h1 { margin: 0 0 var(--space-sm); font-size: 20px; line-height: 1.3; color: var(
 }
 .tag { margin-right: var(--space-sm); font-weight: 700; text-transform: uppercase; }
 .empty { display: none; color: var(--muted); }
+/* Raid Lead calls: a numbered list, shown only under the Raid Lead tab (generated rule above). */
+.calls { display: none; margin: 0; padding-left: calc(var(--space-md) + var(--call-number-width)); }
+.calls li { margin-bottom: var(--space-sm); padding-left: var(--space-xs); }
+.calls li::marker { color: var(--muted); }
 /* Diagrams fill the column (a deliberate difference from the addon's 512px cap, see the minimal-ui skill).
    The width/height attributes still reserve the aspect ratio while the image loads. */
 .diagram { display: block; margin-top: var(--space-sm); width: 100%; height: auto; }

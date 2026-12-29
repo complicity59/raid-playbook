@@ -17,7 +17,7 @@ achievable: every feature has to be built twice, so features are few.
 ├───────────────┬──────────────────────────────────────────────────┤
 │ « All raids   │  Onyxia                                          │  boss name
 │               │  One-line summary...                             │  summary (always shown)
-│ Onyxia      ◀ │  [ All ][ Tank ][ Healer ][ Melee ][ Ranged ]    │  role tabs
+│ Onyxia      ◀ │  [All][Tank][Healer][Melee][Ranged][Raid Lead]   │  role tabs
 │               │                                                  │
 │               │  Phase 1                                         │  phase heading (accent)
 │               │  ┃ RAID  Stack {skull} on pull.                  │  raid note: colored edge + label
@@ -30,7 +30,8 @@ achievable: every feature has to be built twice, so features are few.
   pane shows `Strings.pickRaidTitle`. Picking a raid opens its first boss. The sidebar then shows
   "« All raids" and that raid's bosses, with the current one highlighted. The web uses the same flow (`index.html`,
   then `<raid>/<boss>.html`).
-- Role tabs: **All · Tank · Healer · Melee · Ranged** from `Roles.list`. Opening a different boss resets the tab to
+- Role tabs: **All · Tank · Healer · Melee · Ranged · Raid Lead** from `Roles.list`. Raid Lead hides the summary
+  and consumes box and shows only the numbered calls under each phase heading. Opening a different boss resets the tab to
   **All** (addon: `State.selectBoss`/`selectRaid`; web: each boss page opens on All). The tab survives a reload of
   the same boss (addon: SavedVariables; web: the URL hash, so `boss.html#tank` links work, when JS is on).
 - Images: boss icons in the sidebar (40px) and diagrams attached to notes. The addon shows diagrams at the planned
@@ -55,10 +56,11 @@ achievable: every feature has to be built twice, so features are few.
 | Sidebar entry | `.list a`, `aria-current` = selected | pooled Button: label, HIGHLIGHT texture, `selected` bg |
 | Back to raids | `.back` link | first sidebar button, muted color |
 | Long boss lists | the page scrolls | sidebar is a scroll frame: mouse wheel scrolls it, the selected boss is kept in view, switching lists starts at the top (`State.scrollToShow`) |
-| Role tabs | radio `<input>` + `<label>` in `.roles` | 5 `BackdropTemplate` buttons; selected = accent border + text |
+| Role tabs | radio `<input>` + `<label>` in `.roles` | 6 `BackdropTemplate` buttons; selected = accent border + text |
 | Phase heading | `<h2>` in accent | `GameFontNormal` FontString in accent |
 | Note (every class) | `.note.tag-<color key>`, `.tag` label, colored left border; label and color key from `Filter.tagFor`, color from `Theme.tagColor` | FontString with colored uppercase label prefix + 3px edge texture, same label and color |
-| Empty role | `.empty[data-empty-for]` | `Strings.noNotesForRole` FontString |
+| Empty role | `.empty[data-empty-for]`, one per message | `Filter.emptyMessage(role)` FontString (`noNotesForRole`, or `noCallsForLead` on Raid Lead) |
+| Raid Lead calls | `ol.calls` after the phase's notes, hidden except under `#role-lead` (generated rule, which also hides `.summary` and `.consumes`); muted `::marker` numbers in a `--call-number-width` column | per call: muted "N." FontString right-aligned in a `Theme.size.callNumberWidth` column at the note inset, wrapped text beside it; summary and consumes box skipped (`Filter.showsSummary`) |
 | Raid marker | `.marker-<name>` with a colored Unicode glyph (`Theme.markers`) | the game's raid target icon texture |
 | Spell or item reference | `a.spell` (items also `.item`) link to the Wowhead Forever page (new tab), or plain `.spell` text without an ID | real game spell or item link: hover = `GameTooltip`, click = pinned tooltip, shift-click = link in chat |
 | Helpful consumes | `aside.consumes` floated top right (`--consumes-width`, sidebar background), muted uppercase `h2`, one item link per line; `.roles` clears it | sidebar-colored box at the top right of the content pane, `Theme.size.consumesWidth` wide; title and summary wrap in the width beside it; muted uppercase title, item links in `GameFontHighlightSmall` |

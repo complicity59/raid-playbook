@@ -19,12 +19,22 @@ return {
   phases = {
     {
       name = "Before the pull",
+      calls = {
+        "Clear the pack by the exit bird.",
+      },
       notes = {
         { text = "Clear the pack by the exit bird." },
       },
     },
     {
       name = "Whole fight",
+      calls = {
+        "[Greater Shadow Protection Potion] now.",
+        "Kick every [Shriek].",
+        "Mages: decurse [Tortured Mind].",
+        "Tanks swap on [Shrouding Bolt].",
+        "[Soul Tether]: max melee range.",
+      },
       notes = {
         {
           text = "[Soul Rip] targets run outside to their wave's marker and spread out. "
@@ -54,32 +64,44 @@ return {
     },
     {
       name = "30%: 5 Soul Rips",
+      calls = {
+        "**30%**: **5** [Soul Rip] to {circle}. Spread.",
+        "Stun and burn the souls.",
+      },
       notes = {
         {
           text = "**5** players get [Soul Rip]: run to {circle} and spread out. **Don't stack.** "
             .. "Run out of void pools, not through others.",
         },
-        { text = "Burn all **5** **Fragmented Souls** before they reach her. Stun and slow them." },
+        { text = "Burn all **5** **Fragmented Souls** before they reach her. Stun them." },
       },
     },
     {
       name = "20%: 8 Soul Rips",
+      calls = {
+        "**20%**: **8** [Soul Rip] to {diamond}. Spread.",
+        "Stun and burn the souls.",
+      },
       notes = {
         {
           text = "**8** players get [Soul Rip]: run to {diamond} and spread out. **Don't stack.** "
             .. "Run out of void pools, not through others.",
         },
-        { text = "Burn all **8** **Fragmented Souls** before they reach her. Stun and slow them." },
+        { text = "Burn all **8** **Fragmented Souls** before they reach her. Stun them." },
       },
     },
     {
       name = "10%: 10 Soul Rips",
+      calls = {
+        "**10%**: **10** [Soul Rip] to {triangle}. Spread.",
+        "Stun and burn the souls.",
+      },
       notes = {
         {
           text = "**10** players get [Soul Rip]: run to {triangle} and spread out. **Don't stack.** "
             .. "Run out of void pools, not through others.",
         },
-        { text = "Burn all **10** **Fragmented Souls** before they reach her. Stun and slow them." },
+        { text = "Burn all **10** **Fragmented Souls** before they reach her. Stun them." },
       },
     },
   },

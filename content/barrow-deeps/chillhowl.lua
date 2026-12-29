@@ -14,6 +14,13 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "Spread **5 yd**.",
+        "Out of **Snowdrift** and the ice.",
+        "[Frigid Squall]: run to where the tank goes next.",
+        "Tanks swap at **10-15** [Bitter Cold].",
+        "Tank: walk him along the wall after each smash.",
+      },
       notes = {
         {
           text = "Tank and melee on the boss; healers and ranged spread out beside them. Walk him along the "

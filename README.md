@@ -5,7 +5,8 @@ Raid strategies for **&lt;Stay Inside&gt;**, boss by boss, available in two plac
 1. **A WoW Forever addon.** Type `/rpb` in game.
 2. **A minimal static website.** Plain HTML and CSS, no framework, works offline.
 
-Pick a raid, pick a boss, then filter by role: **All · Tank · Healer · Melee · Ranged**.
+Pick a raid, pick a boss, then filter by role: **All · Tank · Healer · Melee · Ranged**. The **Raid Lead** tab
+shows only a numbered list of short calls to read out to the raid, phase by phase.
 
 ## How it works
 
@@ -114,6 +115,15 @@ Put PNGs in `content/<raid-id>/images/` and reference them by file name:
   portraits are fitted with transparent padding, never cropped. Convert JPG/WebP to PNG first.
 - **Diagram** (under a note, filtered by role like any note):
   `{ roles = { "ranged" }, text = "Caption.", image = "chillhowl-spread.png", alt = "What it shows" }`.
+
+### Raid Lead calls
+
+Each phase can have a `calls` list: short lines, in the order the raid leader says them. They show only under the
+**Raid Lead** tab, numbered, and that tab shows nothing else (no summary, notes or diagrams):
+
+```lua
+{ name = "Phase 1", calls = { "Stack on {skull}.", "Tanks swap at **3** [Bitter Cold]." }, notes = { ... } },
+```
 
 Limits: 1024x1024 and 400 KB per PNG. Diagrams display at up to 512x512 in both UIs. Flat-color diagrams compress
 best; screenshots get big fast. The build converts images for the addon (WoW needs TGA), so you only ever add PNGs.

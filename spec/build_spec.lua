@@ -247,6 +247,26 @@ describe("build", function()
             luaVisible[i] = ns.Markup.render(note.text, "html", spells, items)
           end
           assert.same(luaVisible, cssVisible, raid.id .. "/" .. boss.id .. " as " .. role.id)
+
+          -- Calls: CSS shows .calls only under the Raid Lead tab, inside phases whose data-roles include it.
+          local cssCalls = {}
+          if role.id == "lead" then
+            for section in page:gmatch('<section class="phase".-</section>') do
+              local roles = section:match('^<section class="phase" data%-roles="([^"]*)"')
+              if roles and (" " .. roles .. " "):find(" lead ", 1, true) then
+                for li in (section:match('<ol class="calls">(.-)</ol>') or ""):gmatch("<li>(.-)</li>") do
+                  cssCalls[#cssCalls + 1] = li
+                end
+              end
+            end
+          end
+          local luaCalls = {}
+          for _, phase in ipairs(ns.Filter.phasesFor(boss, role.id)) do
+            for _, call in ipairs(phase.calls or {}) do
+              luaCalls[#luaCalls + 1] = ns.Markup.render(call, "html", spells, items)
+            end
+          end
+          assert.same(luaCalls, cssCalls, raid.id .. "/" .. boss.id .. " calls as " .. role.id)
         end
       end
     end

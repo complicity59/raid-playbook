@@ -59,10 +59,10 @@ return Filter                -- ignored by WoW
 
 | Module | Responsibility | Shipped in addon? |
 | --- | --- | --- |
-| `Roles.lua` | The role list and labels: `all`, `tank`, `healer`, `melee`, `ranged`. The one place to add a role. | yes |
+| `Roles.lua` | The tab list and labels: `all`, `tank`, `healer`, `melee`, `ranged`, `lead`. The one place to add a role. | yes |
 | `Strings.lua` | Every UI string that isn't content ("« All raids", empty states). | yes |
 | `Theme.lua` | Design tokens: colors, role colors, marker colors, spacing, sizes. | yes |
-| `Filter.lua` | `isVisible`, `phasesFor`, `notesFor`, `rolesSeeing`: the one definition of filter semantics. | yes |
+| `Filter.lua` | `isVisible`, `phasesFor`, `notesFor`, `callsFor`, `rolesSeeing`, `rolesSeeingPhase`, `showsSummary`, `emptyMessage`: the one definition of filter semantics. | yes |
 | `Markup.lua` | Tokenizes and renders note text for `"wow"`, `"html"`, `"plain"`. | no, build time only |
 | `Schema.lua` | `validateRaid`, `validateBoss`, `checkBossFiles` → lists of `path: problem`. | no, build time only |
 
@@ -111,6 +111,7 @@ return {
   phases = {
     {
       name = "Phase 1",
+      calls = { "Stack on {skull}.", "Tanks swap at **3** [Rime Slam]." },  -- optional; Raid Lead tab only
       notes = {
         { text = "Applies to everyone." },                          -- no roles = a Raid note
         { roles = { "tank" }, text = "Tank-only detail." },
@@ -129,6 +130,8 @@ Validation (`Schema.lua`; the build reports every error at once as `file: path: 
 - A raid has `bosses` or `wings`, not both. Each wing has a non-empty `name` and a non-empty `bosses` list, and
   a boss appears only once across all wings.
 - `phases` and `notes` are non-empty arrays.
+- `calls` (optional, per phase) is a non-empty list of text lines for the Raid Lead tab, checked like note text
+  (markup, `[Spell]` references count as used).
 - `roles`, when present, is a non-empty list of `tank` / `healer` / `melee` / `ranged`, with no duplicates.
 - Every text field is non-empty and uses only known markup.
 - `consumes` (optional) lists item names from `items`, in display order, for the "Helpful consumes" box at the
@@ -151,7 +154,8 @@ return data.
 
 ## Filter semantics
 
-There are five tabs: **All, Tank, Healer, Melee, Ranged**, in `Roles.list` order (the All tab's id is `all`).
+There are six tabs: **All, Tank, Healer, Melee, Ranged, Raid Lead**, in `Roles.list` order (ids `all` and `lead`
+for the first and last). Notes can be tagged only with the four roles (`Roles.isTaggable`).
 
 Every note is in one class, decided by `Filter.isVisible` and labelled by `Filter.tagFor`:
 
@@ -164,12 +168,19 @@ Every note is in one class, decided by `Filter.isVisible` and labelled by `Filte
 - Every note shows its label and a colored edge under every filter. No bullets: Raid and Positioning have their
   own colors (`Theme.tags`); role and role-positioning notes use their first role's color.
 - A phase with no visible notes is hidden. If a role sees nothing on a boss at all, show
-  `Strings.noNotesForRole`.
+  `Strings.noNotesForRole` (`Filter.emptyMessage`).
+- **Raid Lead** (`lead`) is not a note class: it shows no notes at all, and no summary or "Helpful consumes" box
+  (`Filter.showsSummary`). It shows each phase's `calls` as a numbered list under the phase heading; phases
+  without calls are hidden, and a boss without any shows `Strings.noCallsForLead`. No other tab shows calls.
+  The web writes `lead` into a phase's `data-roles` when it has calls (`Filter.rolesSeeingPhase`).
+
+Writing calls: one short imperative line each, in the order they're said, e.g. "Tanks swap on [Vicious Bite]."
+Link the key spell, skip the explanation (the notes have it), and no images.
 
 The addon calls `Filter` directly. The web page can't run Lua, so the generator writes the same decision into
 `data-roles` (on notes and phases) and `data-empty-for` attributes, and generated CSS applies it.
 `spec/build_spec.lua` ("web and addon filters show the same notes") proves the two agree for every fixture boss
-and role.
+and role, calls included.
 
 ## Inline markup
 

@@ -20,7 +20,7 @@ describe("Filter", function()
           { text = "healer positions", roles = { "healer" }, image = "h.png" },
         },
       },
-      { name = "P3", notes = { { text = "more positions", image = "q.png" } } },
+      { name = "P3", notes = { { text = "more positions", image = "q.png" } }, calls = { "Call one.", "Call two." } },
     },
   }
 
@@ -37,10 +37,47 @@ describe("Filter", function()
     return out
   end
 
-  it("shows Raid notes (no roles, no image) under every tab", function()
+  it("shows Raid notes (no roles, no image) under every tab but Raid Lead", function()
     for _, role in ipairs(Roles.list) do
-      assert.is_true(Filter.isVisible({ text = "x" }, role.id), role.id)
+      assert.equal(role.id ~= "lead", Filter.isVisible({ text = "x" }, role.id), role.id)
     end
+  end)
+
+  describe("Raid Lead tab", function()
+    it("shows no notes, only the phases with calls", function()
+      assert.same({}, Filter.notesFor(boss, "lead"))
+      local phases = Filter.phasesFor(boss, "lead")
+      assert.equal(1, #phases)
+      assert.equal("P3", phases[1].name)
+      assert.same({ "Call one.", "Call two." }, phases[1].calls)
+      assert.same({ "Call one.", "Call two." }, Filter.callsFor(boss))
+    end)
+
+    it("never shows calls under the other tabs", function()
+      for _, role in ipairs(Roles.list) do
+        if role.id ~= "lead" then
+          for _, phase in ipairs(Filter.phasesFor(boss, role.id)) do
+            assert.is_nil(phase.calls, role.id)
+          end
+        end
+      end
+    end)
+
+    it("hides the summary only there", function()
+      for _, role in ipairs(Roles.list) do
+        assert.equal(role.id ~= "lead", Filter.showsSummary(role.id), role.id)
+      end
+    end)
+
+    it("has its own empty message", function()
+      assert.equal(load.shared().Strings.noCallsForLead, Filter.emptyMessage("lead"))
+      assert.equal(load.shared().Strings.noNotesForRole, Filter.emptyMessage("tank"))
+    end)
+
+    it("is in rolesSeeingPhase only for phases with calls", function()
+      assert.same({ "healer" }, Filter.rolesSeeingPhase(boss.phases[2]))
+      assert.same({ "lead" }, Filter.rolesSeeingPhase(boss.phases[3]))
+    end)
   end)
 
   it("shows Positioning notes without roles only under all", function()

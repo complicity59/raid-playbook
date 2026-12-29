@@ -11,6 +11,12 @@ return {
   phases = {
     {
       name = "Phase 1",
+      -- Optional: the Raid Lead tab's calls for this phase, in the order they're said out loud. Shown only
+      -- under that tab, numbered. One short line each.
+      calls = {
+        "Stack on {skull}. Bloodlust on pull.",
+        "Tanks swap at **3** Crushing Grip.",
+      },
       notes = {
         -- No `roles` = applies to everyone; visible under every filter.
         { text = "Stack {skull} on pull. Bloodlust on pull." },

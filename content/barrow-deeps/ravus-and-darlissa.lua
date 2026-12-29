@@ -16,6 +16,9 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "Bosses at opposite walls. Melee one, ranged the other, healers middle.",
+      },
       notes = {
         {
           text = "One boss at each wall with its tank. Melee on one boss, ranged on the other, healers in the "
@@ -40,6 +43,9 @@ return {
     },
     {
       name = "Ravish: tank damage",
+      calls = {
+        "Tanks: defensive for [Ravish].",
+      },
       notes = {
         { roles = { "tank" }, text = "[Ravish] hits both tanks massively: use a defensive for each one." },
         {
@@ -50,6 +56,9 @@ return {
     },
     {
       name = "Passion Nova: raid damage",
+      calls = {
+        "[Passion Nova]: never in range of both.",
+      },
       notes = {
         {
           text = "[Passion Nova] hits everyone within **30 yd** of each boss. Avoid being in range of both at "
@@ -60,6 +69,10 @@ return {
     },
     {
       name = "Out With a Bang: orbs to the walls",
+      calls = {
+        "[Out With a Bang]: orb to the edge, then back to your spot.",
+        "Out of [Wicked Discharge]. Keep the middle clear.",
+      },
       notes = {
         {
           text = "[Out With a Bang] puts an orb on **2** players. Within **6 sec**, take it to the edge of the "
@@ -71,6 +84,10 @@ return {
     },
     {
       name = "Primal Attraction: break the charm",
+      calls = {
+        "[Primal Attraction]: charmed player to **50%**. Stun and slow them.",
+        "Free? Stop DoTs on them.",
+      },
       notes = {
         {
           text = "[Primal Attraction] (about every **40 sec**, from both bosses) charms the player furthest from "

@@ -11,12 +11,22 @@ return {
   phases = {
     {
       name = "Before the pull",
+      calls = {
+        "Stay together until we find the boss.",
+      },
       notes = {
         { text = "STAY TOGETHER until invisible boss is found." },
       },
     },
     {
       name = "Whole fight",
+      calls = {
+        "Off-tank on **Fog Lurker**. Don't DPS it.",
+        "[Beseech the Mists]: off-tank finds the **Forgotten Horror**.",
+        "Horror up: all DPS on it, then back to boss.",
+        "Keep Horrors away from the boss.",
+        "Two healers stay with the main tank.",
+      },
       notes = {
         {
           text = "Positions: MT moves boss between ({diamond} {circle} {triangle}) when needed to distance boss from **Forgotten Horror**. "

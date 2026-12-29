@@ -10,7 +10,6 @@ return {
     ["Crystallize"] = 1293889,
     ["Cyclone"] = 1289916,
     ["Enfeeble"] = 1288558,
-    ["Faerie Fire"] = 1288561,
     ["Glaive"] = 1288471,
     ["Lucent Beam"] = 1300821,
     ["Lunar Rage"] = 1306794,
@@ -19,6 +18,10 @@ return {
   phases = {
     {
       name = "Phase 1: Huntresses",
+      calls = {
+        "One tank per Huntress. Burn **Aelandra** {skull}.",
+        "Ranged and healers spread.",
+      },
       notes = {
         {
           text = "A tank on each Huntress below **Ala'ro**, melee on **Aelandra** {skull}, ranged spread behind "
@@ -41,6 +44,13 @@ return {
     },
     {
       name = "Phase 2: 50% switches",
+      calls = {
+        "**Druid of the Claw** up: all melee on him. Keep him stunned.",
+        "Ranged: **Druids of the Talon**, {diamond} then {triangle}.",
+        "**Aelandra** [Lunar Rage]: switch to **Sylandris**.",
+        "**Sylandris** [Lunar Rage]: back to **Aelandra**.",
+        "Both dead: heal **Ala'ro** to full.",
+      },
       notes = {
         {
           roles = { "melee" },
@@ -64,10 +74,13 @@ return {
     },
     {
       name = "Phase 3: Elder Minderel",
+      calls = {
+        "[Crystallize]: burn him.",
+        "Cure [Bloom]. Mages decurse [Enfeeble].",
+      },
       notes = {
         { text = "When he casts [Crystallize] he takes **25%** more fire damage: burn him." },
         { text = "[Bloom] poison: **druids, shamans and paladins** cure it." },
-        { roles = { "tank" }, text = "Swap tanks on [Faerie Fire]: it crushes the tank's armor." },
         { roles = { "healer" }, text = "[Moonfire] hits **7** players: heal through it." },
         { roles = { "ranged" }, text = "**Mages:** decurse [Enfeeble] asap." },
         {

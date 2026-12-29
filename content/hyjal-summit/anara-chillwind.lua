@@ -17,21 +17,30 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "Stack on her outside the circle.",
+        "After each [Starfall], move clockwise to the next marker.",
+      },
       notes = {
         {
           text = "Raid stacked on her outside the circle. After each [Starfall] cast, move to the next marker "
             .. "clockwise. Marked players (Lunar and Umbral) step just outside the stack to be dispelled; a tank "
             .. "with [Lunar Fire] goes into the circle.",
           image = "anara-chillwind-positions.png",
-          alt = "Anara outside the central ring near the top with a tank and the raid stacked on her, raid "
-            .. "markers placed around the ring. Arrows send marked players just outside the stack, a tank into the "
-            .. "circle to be dispelled, and the raid to the next marker clockwise",
+          alt = "Anara at start position 1, outside the central ring at the top right, with a tank and the raid "
+            .. "stacked on her and raid markers placed around the ring. Arrows send Lunar and Umbral marked players "
+            .. "just outside the stack, up and to the right, to be dispelled",
         },
         { text = "Stack her outside the circle, progressing clockwise around the raid markers." },
       },
     },
     {
       name = "Phase 1: Lunar",
+      calls = {
+        "[Lunar Mark]: step out, call for a dispel.",
+        "[Lunar Cascade]: back to the marker you'll be knocked into.",
+        "[Lunar Fire]: tank runs out, calls for a dispel.",
+      },
       notes = {
         {
           text = "[Lunar Mark]: step out, close to the group but not stacked with others, and call for a dispel.",
@@ -55,6 +64,10 @@ return {
     },
     {
       name = "Phase 2: Umbral",
+      calls = {
+        "[Umbral Mark]: leave the circle, call for a dispel. Avoid the black hole.",
+        "[Umbral Fire]: tank runs out, calls for a dispel.",
+      },
       notes = {
         {
           text = "[Umbral Mark] (**3** players): leave the circle and call for a dispel. The dispel drops a black "
@@ -71,6 +84,9 @@ return {
     },
     {
       name = "Phase 3: Singularity",
+      calls = {
+        "[Singularity]: don't touch the shadow mass. Healing cooldowns.",
+      },
       notes = {
         {
           text = "[Singularity]: she channels in the middle and pulls everyone in for about **15 sec**. "

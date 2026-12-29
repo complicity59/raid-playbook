@@ -15,6 +15,10 @@ return {
   phases = {
     {
       name = "100-80%: Sylvestris",
+      calls = {
+        "Tank her on the wall. Everyone else spread.",
+        "Out of [Rain of Arrows].",
+      },
       notes = {
         {
           text = "Tanks hold her against the wall with melee close behind. Ranged and healers stay max spread "
@@ -36,6 +40,10 @@ return {
     },
     {
       name = "80-60%: Stormwraith (bird)",
+      calls = {
+        "Switch to the bird. Stay spread for [Storm Leap].",
+        "Mages: decurse [Ruination].",
+      },
       notes = {
         { text = "**Be spread out.** [Storm Leap] makes the bird jump on you." },
         { text = "Sylvestris reportedly takes **99%** less damage now: switch to the bird." },
@@ -46,6 +54,9 @@ return {
     },
     {
       name = "60-0%: Both",
+      calls = {
+        "Shared health: burn. Stay spread.",
+      },
       notes = {
         { text = "They share health: burn them." },
         { text = "**Stay spread.** [Storm Leap] will hit you, then the bird comes back." },

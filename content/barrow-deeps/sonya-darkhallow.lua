@@ -22,6 +22,11 @@ return {
   phases = {
     {
       name = "Phase 1 (100-75%)",
+      calls = {
+        "West wall. Two ranged spread north and south.",
+        "Tanks swap every [Shadow Strike].",
+        "Stay spread for [Blink].",
+      },
       notes = {
         {
           text = "Tank her near the west wall with melee, healers and one ranged close. The other ranged spread "
@@ -50,6 +55,11 @@ return {
     },
     {
       name = "Intermissions (75%, 50%, 25%)",
+      calls = {
+        "Intermission: {star}, then {moon}, then {cross}.",
+        "[Shadow Barrage]: move counterclockwise, regroup.",
+        "New ground each time. Avoid [Trap of Night].",
+      },
       notes = {
         { text = "[Enveloping Shadows] hits everyone for the whole **22 sec**." },
         {
@@ -67,6 +77,9 @@ return {
     },
     {
       name = "Phases 2 and 3 (75-25%)",
+      calls = {
+        "[Mark of the Raven]: kite the beam away from people.",
+      },
       notes = {
         { text = "Phase 1 mechanics continue." },
         {
@@ -77,6 +90,10 @@ return {
     },
     {
       name = "Phase 4 (25-0%): Avatar",
+      calls = {
+        "Avatar up: everyone on the Avatar. Cooldowns.",
+        "Healers: [Shadow Sphere] targets.",
+      },
       notes = {
         {
           text = "[Avatar of Vengeance]: she spawns an **Avatar**. While it lives she takes **99%** less "

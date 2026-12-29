@@ -2,8 +2,8 @@ return {
   id = "nythus-the-dreambound",
   name = "Nythus the Dreambound",
   icon = "nythus-the-dreambound.png",
-  summary = "Talk to him to start. Swap tanks every **2** stacks, spread in small groups for [Emerald Lightning], "
-    .. "break out [Crushing Brambles] fast, then burn during the stun.",
+  summary = "Talk to him to start. Swap tanks every **2** stacks, keep **3** ranged at max range to absorb "
+    .. "[Emerald Lightning], break out [Crushing Brambles] fast, then burn during the stun. He dies at **10%**.",
   spells = {
     ["Breath of Decay"] = 1315237,
     ["Crushing Brambles"] = 1271000,
@@ -16,15 +16,21 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "Talk to him to start. He dies at **10%**.",
+      },
       notes = {
         {
-          text = "Tanks on the west side with him facing them. Melee, ranged and healers below him to the south.",
+          text = "Tanks on the boss, the raid grouped close on his southeast side, and **3** ranged out at max "
+            .. "range to the south.",
           image = "nythus-the-dreambound-positions.png",
-          alt = "Nythus facing west toward the two tanks, with melee, ranged and two healers grouped below him",
+          alt = "Nythus at the top with a tank on each side of him. Melee, ranged and a healer group close to his "
+            .. "southeast. Three ranged stand spread out far to the south, with arrows and the label 3 ranged "
+            .. "stand out",
         },
         { text = "Roster: **2 tanks, 6 healers, 12 DPS**." },
         {
-          text = "He starts friendly: speak to him to begin. The fight ends at **10%**, when he turns friendly again.",
+          text = "He starts friendly: speak to him to begin. He dies at **10%** health.",
         },
         { text = "[Rootbound Agony] hits the whole raid every **2 sec**, all fight." },
         { roles = { "healer" }, text = "Keep the raid topped through [Rootbound Agony]." },
@@ -32,10 +38,20 @@ return {
     },
     {
       name = "Normal phase",
+      calls = {
+        "**3** ranged at max range: [Emerald Lightning].",
+        "Pairs or trios, **12 yd** apart.",
+        "[Crushing Brambles]: break them out fast.",
+        "Tanks swap every **2** [Breath of Decay].",
+      },
       notes = {
         {
           text = "[Emerald Lightning] hits the player furthest from him and bounces (**12 yd**) to up to **20** "
             .. "players. Stand in pairs or trios more than **12 yd** apart, and don't bridge groups when moving.",
+        },
+        {
+          text = "**3** ranged stand at max range at all times, spread apart, to absorb [Emerald Lightning]. "
+            .. "Nobody else goes further out than them.",
         },
         {
           text = "[Crushing Brambles] roots **5** players (tanks too). Break them out before the cast ends or they "
@@ -59,6 +75,9 @@ return {
     },
     {
       name = "Unstable Dream (full mana)",
+      calls = {
+        "[Unstable Dream]: save cooldowns for the burn.",
+      },
       notes = {
         {
           text = "[Unstable Dream]: the raid gets huge mana regen and **15%** haste for **30 sec**. All mechanics "
@@ -70,6 +89,9 @@ return {
     },
     {
       name = "Burn window",
+      calls = {
+        "[Dreamless Waking]: all cooldowns.",
+      },
       notes = {
         { text = "[Dreamless Waking]: he's stunned **10 sec** and takes **100%** more damage." },
         { text = "[Crushing Brambles] still happen: don't abandon a rescue for the burn." },

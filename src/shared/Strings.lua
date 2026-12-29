@@ -10,6 +10,7 @@ local Strings = {
   noRaids = "No raids yet.",
   noRaidsBody = "Strategies will appear here once they are added.",
   noNotesForRole = "Nothing specific for this role on this boss. Check the All tab.",
+  noCallsForLead = "No raid lead calls for this boss yet. Check the All tab.",
   minimapHint = "Click to open. Drag to move.", -- addon only: minimap button tooltip
   -- Web only: the page description and link preview text when the site is shared.
   siteDescription = "<stay inside>'s raid playbook. Available on the web and as a WoW Forever addon.",

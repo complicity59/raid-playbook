@@ -319,23 +319,29 @@ function M.bossPage(ns, raid, boss, version)
   end
   main[#main + 1] = "</fieldset>"
 
-  -- Roles that see nothing on this boss get an explanatory line instead of a blank pane.
-  local emptyFor = {}
+  -- Tabs that show nothing on this boss get an explanatory line instead of a blank pane, one line per message
+  -- (Filter.emptyMessage), in the order the messages first appear.
+  local emptyFor, messages = {}, {}
   for _, role in ipairs(Roles.list) do
-    if role.id ~= Roles.ALL and #Filter.notesFor(boss, role.id) == 0 then
-      emptyFor[#emptyFor + 1] = role.id
+    if role.id ~= Roles.ALL and #Filter.phasesFor(boss, role.id) == 0 then
+      local message = Filter.emptyMessage(role.id)
+      if not emptyFor[message] then
+        emptyFor[message] = {}
+        messages[#messages + 1] = message
+      end
+      table.insert(emptyFor[message], role.id)
     end
   end
-  if #emptyFor > 0 then
+  for _, message in ipairs(messages) do
     main[#main + 1] = '<p class="empty" data-empty-for="'
-      .. table.concat(emptyFor, " ")
+      .. table.concat(emptyFor[message], " ")
       .. '">'
-      .. Markup.escapeHtml(Strings.noNotesForRole)
+      .. Markup.escapeHtml(message)
       .. "</p>"
   end
 
   for _, phase in ipairs(boss.phases) do
-    main[#main + 1] = '<section class="phase"' .. dataRoles(Filter.rolesSeeing(phase.notes)) .. ">"
+    main[#main + 1] = '<section class="phase"' .. dataRoles(Filter.rolesSeeingPhase(phase)) .. ">"
     main[#main + 1] = "<h2>" .. Markup.render(phase.name, "html", spells, items) .. "</h2>"
     main[#main + 1] = '<ul class="notes">'
     for _, note in ipairs(phase.notes) do
@@ -353,6 +359,14 @@ function M.bossPage(ns, raid, boss, version)
         .. "</li>"
     end
     main[#main + 1] = "</ul>"
+    if phase.calls then
+      -- The Raid Lead tab's numbered calls; CSS shows them only under that tab (and hides the notes there).
+      main[#main + 1] = '<ol class="calls">'
+      for _, call in ipairs(phase.calls) do
+        main[#main + 1] = "<li>" .. Markup.render(call, "html", spells, items) .. "</li>"
+      end
+      main[#main + 1] = "</ol>"
+    end
     main[#main + 1] = "</section>"
   end
 
@@ -402,6 +416,7 @@ function M.css(ns)
   out[#out + 1] = "  --icon-size: " .. Theme.size.iconSize .. "px;"
   out[#out + 1] = "  --boss-row-height: " .. Theme.size.bossRowHeight .. "px;"
   out[#out + 1] = "  --consumes-width: " .. Theme.size.consumesWidth .. "px;"
+  out[#out + 1] = "  --call-number-width: " .. Theme.size.callNumberWidth .. "px;"
   out[#out + 1] = "}"
   out[#out + 1] = ""
   out[#out + 1] = "/* Role filter: mirrors Filter.isVisible via data-roles (the tabs that show a note or phase). */"
@@ -419,6 +434,10 @@ function M.css(ns)
       out[#out + 1] = checked .. ' .empty[data-empty-for~="' .. role.id .. '"] { display: block; }'
     end
   end
+  -- The Raid Lead tab shows only the calls (Filter.showsSummary); no other tab shows them.
+  local lead = "body:has(#role-" .. Roles.LEAD .. ":checked)"
+  out[#out + 1] = lead .. " .summary,\n" .. lead .. " .consumes { display: none; }"
+  out[#out + 1] = lead .. " .calls { display: block; }"
   out[#out + 1] = ""
   -- Edge and label color per note class (Filter.tagFor's color key, Theme.tagColor).
   local function tagRule(key, var)
@@ -426,7 +445,7 @@ function M.css(ns)
     out[#out + 1] = ".note.tag-" .. key .. " .tag { color: var(" .. var .. "); }"
   end
   for _, role in ipairs(Roles.list) do
-    if role.id ~= Roles.ALL then
+    if Roles.isTaggable(role.id) then
       tagRule(role.id, "--role-" .. role.id)
     end
   end

@@ -16,6 +16,11 @@ return {
   phases = {
     {
       name = "Summoning",
+      calls = {
+        "Everyone on the platform edge.",
+        "Hunter pet pulls the fish. Druid gets the pearl.",
+        "Pearls on the pedestals: **1 min** each.",
+      },
       notes = {
         { text = "Raid: stand on the edge of the platform so the boss doesn't aggro when it's summoned." },
         {
@@ -32,6 +37,13 @@ return {
     },
     {
       name = "Crocodile",
+      calls = {
+        "[Nature Protection Potion] now.",
+        "Croc clockwise around the edge.",
+        "[Reeking Miasma]: into the water, unless [Boiling Scream] is being cast.",
+        "Tanks swap on [Vicious Bite].",
+        "Save cooldowns for the ghost.",
+      },
       notes = {
         {
           text = "Tanks drag the croc clockwise around the platform edge. Cleanse [Reeking Miasma] in the water, "
@@ -53,6 +65,9 @@ return {
     },
     {
       name = "Kathris apparition",
+      calls = {
+        "Ghost to **40%** in **30 sec**. All cooldowns.",
+      },
       notes = {
         {
           text = "When the croc dies, burn the ghost to **40%** in about **30 sec**. If it's above 40%, the croc revives at full health.",

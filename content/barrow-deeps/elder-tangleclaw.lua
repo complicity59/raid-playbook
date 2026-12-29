@@ -32,6 +32,13 @@ return {
     },
     {
       name = "Phase 1 (100-30%)",
+      calls = {
+        "[Greater Fire Protection Potion] now.",
+        "One tank.",
+        "Totems: **Fire**, **Water**, **Earth**, **Wind**. Single target only.",
+        "Ranged: break [Crushing Waters].",
+        "Spread for [Chain Lightning].",
+      },
       notes = {
         {
           text = "Tank north with melee on the boss, ranged and healers spread behind. Melee prioritize totems; "
@@ -59,6 +66,9 @@ return {
     },
     {
       name = "Phase 2 (below 30%)",
+      calls = {
+        "**30%**: all totems back. Cooldowns, burn him.",
+      },
       notes = {
         {
           text = "[Totemic Resurgence]: all four totems return at once and any still up are healed. Burn him fast.",

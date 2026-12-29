@@ -76,6 +76,31 @@ describe("Schema", function()
       }, Schema.validateBoss(b, "boss"))
     end)
 
+    it("accepts Raid Lead calls on a phase and checks them like note text", function()
+      local ok = boss({
+        spells = { Blast = 1 },
+        phases = { { name = "P1", notes = { { text = "x" } }, calls = { "[Blast]." } } },
+      })
+      assert.same({}, Schema.validateBoss(ok, "boss"))
+      local bad = boss({ phases = { { name = "P1", notes = { { text = "x" } }, calls = { "{skul}", "" } } } })
+      assert.same({
+        "phases[1].calls[1]: unknown marker {skul}",
+        "phases[1].calls[2]: must be a non-empty string",
+      }, Schema.validateBoss(bad, "boss"))
+      local empty = boss({ phases = { { name = "P1", notes = { { text = "x" } }, calls = {} } } })
+      assert.same({
+        'phases[1].calls: must be a non-empty list of lines, like { "Stack on {skull}." }, or left out',
+      }, Schema.validateBoss(empty, "boss"))
+    end)
+
+    it("rejects lead as a note role", function()
+      local b = boss({ phases = { { name = "P1", notes = { { roles = { "lead" }, text = "x" } } } } })
+      assert.same(
+        { 'phases[1].notes[1].roles[1]: unknown role "lead" (use tank, healer, melee or ranged)' },
+        Schema.validateBoss(b, "boss")
+      )
+    end)
+
     it("reports markup errors with their path", function()
       assert.same({ "summary: unknown marker {skul}" }, Schema.validateBoss(boss({ summary = "{skul}" }), "boss"))
     end)

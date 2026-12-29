@@ -12,6 +12,9 @@ return {
   phases = {
     {
       name = "Positions",
+      calls = {
+        "One tank. Everyone spread wide.",
+      },
       notes = {
         {
           text = "Melee spread around the well, ranged and healers spread wide behind.",
@@ -29,6 +32,12 @@ return {
     },
     {
       name = "Phase 1 (100-30%)",
+      calls = {
+        "**5 min** enrage: pump.",
+        "[Power Overwhelming]: pump, away from others.",
+        "Taking too much? Step in a **Corrupted Tears** puddle.",
+        "Kill **Corrupted Tears** apart.",
+      },
       notes = {
         {
           text = "**3** players get [Power Overwhelming]: unlimited resources, so pump. You pulse damage, so make "
@@ -49,6 +58,9 @@ return {
     },
     {
       name = "Phase 2 (below 30%)",
+      calls = {
+        "**30%**: every cooldown and potion.",
+      },
       notes = {
         { text = "Burn phase. Use every damage cooldown and potion." },
       },

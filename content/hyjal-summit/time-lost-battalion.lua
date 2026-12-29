@@ -16,6 +16,11 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "Ranged spread wide.",
+        "Off-tank picks up each new commander.",
+        "Melee on adds.",
+      },
       notes = {
         {
           text = "Ranged spread as wide as possible all fight. The off-tank picks up each new commander and its "
@@ -39,6 +44,10 @@ return {
     },
     {
       name = "Vaelorian",
+      calls = {
+        "[Chaos Brand]: tanks swap, old tank walks out.",
+        "[Metamorphosis]: ranged stay spread.",
+      },
       notes = {
         { roles = { "tank" }, text = "Pick up Vaelorian and tank him toward the opening." },
         { roles = { "tank" }, text = "**Free tank:** pick up the adds if they spawn." },
@@ -64,6 +73,9 @@ return {
     },
     {
       name = "Basaltus",
+      calls = {
+        "[Boulder Toss]: out of the path, then spread.",
+      },
       notes = {
         { roles = { "tank" }, text = "**Free tank:** pick him up." },
         {
@@ -75,6 +87,10 @@ return {
     },
     {
       name = "Astraea",
+      calls = {
+        "Dispel [Arcane Bloom].",
+        "[Prismatic Aegis]: everyone on the shield.",
+      },
       notes = {
         {
           roles = { "tank" },

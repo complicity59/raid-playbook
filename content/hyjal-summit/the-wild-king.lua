@@ -20,10 +20,18 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "Boss in the center. Healers **12 yd** back, ranged **18 yd**.",
+        "Tanks swap every [Dire Laceration].",
+      },
       notes = {
         {
           text = "Pull him to the center. MT in front, OT and melee behind him, healers about **12 yd** back, "
             .. "ranged about **18 yd** back.",
+          image = "the-wild-king-positions.png",
+          alt = "The Wild King in the center of the platform facing north, with the main tank in front of him. "
+            .. "The off-tank and two melee stand just behind him, two healers a little further back, and five "
+            .. "ranged in a wider arc to the south.",
         },
         {
           text = "[Dreamfall] from **85%**: nature damage to the whole raid every **2 sec**, for the rest of the "
@@ -40,35 +48,89 @@ return {
     },
     {
       name = "Phase 1 (100-65%): animal forms",
+      calls = {
+        "Forms rotate in random order, about **30 sec** each.",
+      },
       notes = {
         {
-          text = "He rotates **Spider**, **Dread Raven** and **Thunder Lizard** forms in random order, about **30 sec** each.",
+          text = "He rotates **Dread Raven**, **Thunder Lizard** and **Spider** forms in random order, about "
+            .. "**30 sec** each. Each form below has its own positions.",
+        },
+      },
+    },
+    {
+      name = "Dread Raven form",
+      calls = {
+        "**Raven**: medium spread. Tremor Totem down.",
+        "Dispel [Dreadful Screech].",
+      },
+      notes = {
+        {
+          text = "Medium spread: melee on the boss, healers and ranged in an arc behind. Tanks swap on "
+            .. "[Dire Laceration].",
+          image = "the-wild-king-raven.png",
+          alt = "The boss in raven form in the center with both tanks beside him and two melee behind him. Two "
+            .. "healers and five ranged spread out in a medium arc to the south. A label with an arrow to a tank "
+            .. "reads tank swap on dire laceration.",
         },
         {
-          text = "**Spider:** everyone moves within **10 yd**. Cocoons wrap **5** players: AoE them free. "
-            .. "[Malignancy] poisons up to **5** players: **druids, shamans and paladins** cure it asap.",
-        },
-        {
-          text = "**Dread Raven:** [Dreadful Screech] fears up to **5** players. **Shamans:** drop Tremor Totem "
-            .. "before it.",
-        },
-        {
-          text = "**Thunder Lizard:** [Savage Slam]: he leaps onto a player. Everyone within **15 yd** of the "
-            .. "landing moves out within **3 sec**. Melee, don't chase him.",
-        },
-        {
-          text = "**Thunder Lizard:** [Chain Lightning] hits the tank and jumps **10 yd**, growing with each jump. "
-            .. "Stay **10 yd** from the tank; ranged spread **5 yd** apart.",
-        },
-        {
-          roles = { "tank" },
-          text = "**OT:** in Thunder Lizard, stay **10 yd** from the MT and re-taunt after each [Savage Slam].",
+          text = "[Dreadful Screech] fears up to **5** players. **Shamans:** drop Tremor Totem before it.",
         },
         { roles = { "healer" }, text = "Dispel [Dreadful Screech] (magic)." },
       },
     },
     {
+      name = "Thunder Lizard form",
+      calls = {
+        "**Lizard**: spread max. Grounding Totem by the tank.",
+        "Out of [Savage Slam]. **10 yd** from the tank.",
+      },
+      notes = {
+        {
+          text = "Spread as far as you can. A shaman puts Grounding Totem next to the main tank.",
+          image = "the-wild-king-lizard.png",
+          alt = "The boss in thunder lizard form in the center with both tanks and two melee close to him and a "
+            .. "Grounding Totem beside the main tank. Two healers and five ranged spread out wide to the south. "
+            .. "The label reads thunder lizard: spread max.",
+        },
+        {
+          text = "[Savage Slam]: he leaps onto a player. Everyone within **15 yd** of the landing moves out "
+            .. "within **3 sec**. Melee, don't chase him.",
+        },
+        {
+          text = "[Chain Lightning] hits the tank and jumps **10 yd**, growing with each jump. Stay **10 yd** "
+            .. "from the tank; ranged spread **5 yd** apart.",
+        },
+        {
+          roles = { "tank" },
+          text = "**OT:** stay **10 yd** from the MT and re-taunt after each [Savage Slam].",
+        },
+      },
+    },
+    {
+      name = "Spider form",
+      calls = {
+        "**Spider**: stack tight. AoE the cocoons.",
+        "Cure [Malignancy].",
+      },
+      notes = {
+        {
+          text = "Stack tight on the boss, everyone within **10 yd**.",
+          image = "the-wild-king-spider.png",
+          alt = "The boss in spider form in the center with the whole raid stacked tightly just south of him: "
+            .. "both tanks, two melee, two healers and five ranged. The label reads spider: stack tight.",
+        },
+        {
+          text = "Cocoons wrap **5** players: AoE them free. [Malignancy] poisons up to **5** players: "
+            .. "**druids, shamans and paladins** cure it asap.",
+        },
+      },
+    },
+    {
       name = "Phase 2 (65-45%): Convoke the Spirits",
+      calls = {
+        "Kill every spirit fast. Walk it past the boss.",
+      },
       notes = {
         {
           text = "[Convoke the Spirits]: a Wild Spirit spawns every **8 sec**, drifts toward a random player and "
@@ -87,7 +149,20 @@ return {
     },
     {
       name = "Phase 3 (45-0%): Wild Form",
+      calls = {
+        "Medium spread. All ranged on spirits when up.",
+        "[Wild Form] done: all cooldowns.",
+        "Out of [Assimilation] pools.",
+      },
       notes = {
+        {
+          text = "Medium spread. All ranged focus the spirits whenever one is up.",
+          image = "the-wild-king-wild-form.png",
+          alt = "The boss in wild form in the center with both tanks beside him and two melee behind him. Two "
+            .. "healers and five ranged spread out in a medium arc to the south. Arrows from every ranged point "
+            .. "to a spirit at the southwest edge. Labels read wild form and spirits: medium spread, and all "
+            .. "ranged focus spirits when up.",
+        },
         {
           text = "[Wild Form] (**15 sec** cast): he keeps parts of every form until he dies. Spirits, fears, "
             .. "poison and raid damage continue.",

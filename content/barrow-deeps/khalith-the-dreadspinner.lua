@@ -17,6 +17,13 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "[Nature Protection Potion] now.",
+        "**Arrax** in the middle. Rogue keeps **Khalith** slowed.",
+        "Focus **Khalith**. If it's on you, kite it.",
+        "[Strong Anti-Venom] on the [Ruinous Blight] poison.",
+        "Kill both spiders together.",
+      },
       notes = {
         {
           text = "Tank **Broodweaver Arrax** in the middle with the raid behind it. A rogue keeps Crippling "

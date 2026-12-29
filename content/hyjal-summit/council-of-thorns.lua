@@ -2,11 +2,11 @@ return {
   id = "council-of-thorns",
   name = "Council of Thorns",
   icon = "council-of-thorns.png",
-  summary = "Four druids on one shared health pool, each tanked apart: **Elder Sendariel** alone at the bottom "
-    .. "of the ramp, the other three up top. Kick every [Tranquility] and focus **Baelin Ashleaf**.",
+  summary = "Four druids on one shared health pool. **Baelin**, **Mave** and **Sendariel** are tanked together with "
+    .. "the raid on them; a warlock tanks **Lady Starsong** alone. Focus any boss without [Barkskin] and kick every "
+    .. "[Tranquility].",
   spells = {
     ["Barkskin"] = 1289128,
-    ["Empowering Roar"] = 1289145,
     ["Force of Nature"] = 1281765,
     ["Hurricane"] = 1289130,
     ["Mass Insect Swarm"] = 1289133,
@@ -19,46 +19,39 @@ return {
   phases = {
     {
       name = "Whole fight",
+      calls = {
+        "{skull} {cross} {triangle} stacked together. Warlock takes {diamond} north.",
+        "DPS any boss without [Barkskin].",
+      },
       notes = {
         {
-          text = "Each druid tanked apart around the platform, each with its own tank. Ranged on **Baelin** {skull}, "
-            .. "melee on **Mave** {cross}. Switch to **Mave** {cross} when [Barkskin] is active. {triangle} is tanked "
-            .. "off to the side.",
+          text = "**Baelin** {skull}, **Mave** {cross} and **Sendariel** {triangle} tanked together, with the "
+            .. "raid around them. A warlock tanks **Lady Starsong** {diamond} alone to the north. Focus any boss "
+            .. "without [Barkskin].",
           image = "council-of-thorns-positions.png",
-          alt = "Four druids around the edge of the platform, each with a tank: skull and cross on the west "
-            .. "edge, diamond in the northeast and triangle in the southeast with a starburst around it. Ranged "
-            .. "and two healers in the middle, melee on cross, and an arrow from skull to cross reading switch "
-            .. "to Mave when Barkskin is active.",
+          alt = "Skull, cross and triangle druids stacked together in the southeast of the platform, each with "
+            .. "a tank, a starburst around triangle, and the melee, ranged and healers grouped around them. The "
+            .. "diamond druid stands alone to the north with a tank labelled warlock. A label over the raid reads "
+            .. "focus any boss without barkskin.",
         },
-        { text = "Roster: **4 tanks, 5 healers, 11 DPS**." },
+        { text = "Roster: **3 tanks, 5 healers, 12 DPS**, including the warlock who tanks Starsong." },
+        { text = "All four druids share one health pool, so damage on any of them counts." },
         {
-          text = "All four druids share one health pool. Keep them apart: each has a **20 yd** aura that buffs "
-            .. "the others.",
+          text = "[Barkskin] (**75%** less damage) can land on any boss (or a treant): switch to a boss "
+            .. "without it until it fades.",
         },
-        {
-          text = "Lower area: **Elder Sendariel**. Upper area: **Baelin Ashleaf**, **Mave Whisperwind** and "
-            .. "**Lady Starsong**.",
-        },
-        {
-          text = "[Barkskin] (**75%** less damage) can land on any boss (or a treant): DPS move focus to a "
-            .. "different boss until it fades.",
-        },
-        { roles = { "tank" }, text = "One tank per druid. Pick yours up and take it to its spot." },
+        { roles = { "tank" }, text = "One tank each on Baelin, Mave and Sendariel, stacked together." },
       },
     },
     {
       name = "Baelin Ashleaf (feral)",
+      calls = {
+        "Baelin stunned after bear: burn him.",
+        "Hunters: Tranquilizing Shot on [Tiger's Fury].",
+      },
       notes = {
         {
-          roles = { "ranged" },
-          text = "Ranged DPS on **Baelin**. When [Barkskin] is up on him, swap to **Mave**.",
-        },
-        {
           text = "After bear form he's stunned for **10 sec** and takes **25%** more damage: burn him.",
-        },
-        {
-          roles = { "tank" },
-          text = "Tank him behind a pillar so his [Empowering Roar] can't reach the other druids.",
         },
         { roles = { "tank" }, text = "[Maul] hits for **7,591**: be near full health for each one." },
         { roles = { "healer" }, text = "Dedicated healer on Baelin's tank: keep them topped for [Maul]." },
@@ -71,8 +64,10 @@ return {
     },
     {
       name = "Mave Whisperwind (resto)",
+      calls = {
+        "Kick every [Tranquility].",
+      },
       notes = {
-        { roles = { "melee" }, text = "Melee DPS on **Mave**." },
         { text = "Interrupt **every** [Tranquility] (about every **20 sec**)." },
         {
           roles = { "tank" },
@@ -83,24 +78,27 @@ return {
     },
     {
       name = "Lady Starsong (balance)",
+      calls = {
+        "Cure [Mass Insect Swarm].",
+      },
       notes = {
         { text = "[Mass Insect Swarm] poisons about **10** players: **druids, shamans and paladins** cure it asap." },
+        { text = "A warlock tanks Starsong alone at {diamond}, away from the stack." },
         {
-          roles = { "tank" },
-          text = "Position Starsong slightly off to the side, away from the others, because of [Moonfire].",
-        },
-        {
-          roles = { "tank" },
           text = "Dispelling [Moonfire] leaves a pool under you: step out of it. Line of sight doesn't stop her casts.",
         },
         {
           roles = { "healer" },
-          text = "Dedicated healer on Starsong's tank: [Starsurge] hits for about **4k** arcane.",
+          text = "Dedicated healer on the warlock: [Starsurge] hits for about **4k** arcane.",
         },
       },
     },
     {
-      name = "Elder Sendariel (lower area)",
+      name = "Elder Sendariel",
+      calls = {
+        "Out of [Hurricane].",
+        "Kite [Force of Nature] treants, AoE them.",
+      },
       notes = {
         {
           text = "[Hurricane] targets a random player: everyone near it, ranged or melee, moves out of it.",
@@ -109,18 +107,9 @@ return {
           text = "Kite [Force of Nature] treants with slows, roots and stuns, and AoE them down when they're "
             .. "grouped.",
         },
-        {
-          roles = { "tank" },
-          text = "Hold Sendariel at the bottom of the ramp. A paladin's Consecration picks up the treants.",
-        },
-        {
-          roles = { "healer" },
-          text = "Dedicated healers stay with the Sendariel group. His aura cuts healing by **15%**.",
-        },
-        {
-          roles = { "ranged" },
-          text = "**Hunters** (and possibly a mage) go down with Sendariel and handle the treants.",
-        },
+        { roles = { "tank" }, text = "A paladin's Consecration picks up the treants." },
+        { roles = { "healer" }, text = "Sendariel's aura cuts healing by **15%** near him." },
+        { roles = { "ranged" }, text = "**Hunters** (and possibly a mage) handle the treants." },
       },
     },
   },

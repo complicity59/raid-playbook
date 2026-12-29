@@ -22,6 +22,10 @@ ns.Data = {
           name = "Flame Lord",
           phases = {
             {
+              calls = {
+                "Stack on |TInterface\\TargetingFrame\\UI-RaidTargetingIcon_8:0|t.",
+                "Dodge |cff71d5ffEmber Rain|r.",
+              },
               name = "Phase 1",
               notes = {
                 {

@@ -145,7 +145,7 @@ describe("State", function()
 
     it("keeps a saved size within the resize bounds, in whole pixels", function()
       assert.same({ 900.0, 700.0 }, { State.windowSize({ 900.4, 699.6 }) })
-      assert.same({ 660, 400 }, { State.windowSize({ 10, 10 }) })
+      assert.same({ 730, 400 }, { State.windowSize({ 10, 10 }) })
       assert.same({ 1400, 1000 }, { State.windowSize({ 5000, 5000 }) })
     end)
   end)

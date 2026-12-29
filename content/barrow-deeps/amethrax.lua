@@ -17,6 +17,13 @@ return {
   phases = {
     {
       name = "Loop: Geode Pulse x2, Unstable Amethyst, Crystal Breaker x3",
+      calls = {
+        "[Shadow Protection Potion] now.",
+        "Only the tank in front.",
+        "Tanks swap after every [Crystal Breaker].",
+        "[Unstable Amethyst]: everyone clockwise with the tank.",
+        "Healers: top up between [Geode Pulse].",
+      },
       notes = {
         {
           text = "Tank on the west side with the raid grouped behind the boss. On each [Unstable Amethyst], "
